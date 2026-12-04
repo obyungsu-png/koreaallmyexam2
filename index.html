@@ -99,7 +99,6 @@ a { text-decoration: none; color: inherit; cursor: pointer; }
   align-items: center;
   gap: 0;
   border-bottom: 1px solid #eee;
-  overflow-x: auto;
 }
 .nav-hamburger {
   width: 56px;
@@ -152,6 +151,28 @@ a { text-decoration: none; color: inherit; cursor: pointer; }
   flex-shrink: 0;
 }
 .nav-util .icon-circle { border: none; color: #999; }
+/* 7개 묶음 메뉴 (아이콘 + 글자, ▾ 하위 메뉴) */
+.gnb { display: flex; align-items: center; gap: 2px; flex: 1; flex-wrap: wrap; margin-left: 8px; }
+.gnb-item { position: relative; }
+.gnb-btn { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border: 0; background: none; border-radius: 10px; font-family: var(--font); font-size: 17px; font-weight: 700; color: #333; cursor: pointer; white-space: nowrap; }
+.gnb-btn > i:first-child { font-size: 19px; color: #607d8b; width: 22px; text-align: center; }
+.gnb-caret { font-size: 11px; color: #aaa; margin-left: 2px; transition: transform 0.15s; }
+.gnb-btn:hover, .gnb-item.open > .gnb-btn, .gnb-item:focus-within > .gnb-btn { color: #2db4a8; background: #f0faf9; }
+.gnb-btn:hover > i:first-child, .gnb-item.open > .gnb-btn > i:first-child { color: #2db4a8; }
+.gnb-sub { display: none; position: absolute; top: 100%; left: 0; z-index: 400; min-width: 100%; padding: 8px; margin-top: 2px; background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,0.1); }
+.gnb-sub a { display: block; padding: 9px 14px; border-radius: 6px; font-size: 14px; color: #444; white-space: nowrap; }
+.gnb-sub a:hover { background: #f0faf9; color: #2db4a8; }
+.gnb-item.open > .gnb-sub { display: block; }
+.gnb-item.open .gnb-caret { transform: rotate(180deg); }
+@media (hover: hover) {
+  .gnb-item.has-sub:hover > .gnb-sub { display: block; }
+  .gnb-item.has-sub:hover .gnb-caret { transform: rotate(180deg); }
+  .gnb-item.has-sub:hover > .gnb-btn { color: #2db4a8; background: #f0faf9; }
+}
+@media (max-width: 1320px) {
+  .gnb-btn { padding: 10px 10px; font-size: 15px; gap: 6px; }
+  html[lang="en"] .gnb-btn { padding: 10px 8px; font-size: 14px; }   /* 영어 글자가 길어서 한 줄에 맞춤 */
+}
 
 /* ===== MAIN CONTENT AREA ===== */
 .main-wrap {
@@ -1197,60 +1218,72 @@ a { text-decoration: none; color: inherit; cursor: pointer; }
   </div>
 </header>
 
-<!-- ICON NAVIGATION -->
+<!-- ICON NAVIGATION : 7개 묶음 메뉴 (▾ 는 마우스를 올리거나 누르면 하위 메뉴) -->
 <nav class="icon-nav">
   <div class="nav-hamburger" id="menuBtn" onclick="toggleMenu()">
     <i class="fas fa-bars"></i>
   </div>
-  <div class="icon-nav-item" onclick="openPage('scheduleOverlay')" style="cursor:pointer;">
-    <div class="icon-circle"><i class="fas fa-calendar-alt"></i></div>
-    <span class="nav-label">전형일정</span>
-  </div>
-  <div class="icon-nav-item" onclick="openUnivModal()" style="cursor:pointer;">
-    <div class="icon-circle"><i class="fas fa-university"></i></div>
-    <span class="nav-label">대학정보</span>
-  </div>
-  <div class="icon-nav-item" onclick="openDeptModal()" style="cursor:pointer;">
-    <div class="icon-circle"><i class="fas fa-book-open"></i></div>
-    <span class="nav-label">학과정보</span>
-  </div>
-  <div class="icon-nav-item" onclick="openPage('admOverlay')" style="cursor:pointer;">
-    <div class="icon-circle"><i class="fas fa-file-alt"></i></div>
-    <span class="nav-label">전형정보</span>
-  </div>
-  <div class="icon-nav-item" onclick="openTopik('')" style="cursor:pointer;">
-    <div class="icon-circle"><i class="fas fa-language"></i></div>
-    <span class="nav-label">TOPIK 준비·강의</span>
-  </div>
-  <div class="icon-nav-item" onclick="openPage('univGradeOverlay')" style="cursor:pointer;">
-    <div class="icon-circle"><i class="fas fa-chart-pie"></i></div>
-    <span class="nav-label">입학요건분석</span>
-  </div>
-  <div class="icon-nav-item" onclick="openPage('gradeOverlay')" style="cursor:pointer;">
-    <div class="icon-circle"><i class="fas fa-chart-bar"></i></div>
-    <span class="nav-label">고교성적입력</span>
-  </div>
-  <div class="icon-nav-item" onclick="openPage('dataOverlay')" style="cursor:pointer;">
-    <div class="icon-circle"><i class="fas fa-database"></i></div>
-    <span class="nav-label">입학정보자료</span>
-  </div>
-  <div class="icon-nav-item" onclick="openPage('compOverlay')" style="cursor:pointer;">
-    <div class="icon-circle"><i class="fas fa-comments"></i></div>
-    <span class="nav-label">서류·면접상담</span>
-  </div>
-  <div class="icon-nav-item" onclick="openPage('consultOverlay')" style="cursor:pointer;">
-    <div class="icon-circle"><i class="fas fa-clipboard-list"></i></div>
-    <span class="nav-label">입학상담</span>
-  </div>
-  <div class="icon-nav-item" onclick="openCMS()" style="cursor:pointer;">
-    <div class="icon-circle"><i class="fas fa-cogs"></i></div>
-    <span class="nav-label">메뉴편집</span>
+  <div class="gnb">
+    <div class="gnb-item has-sub">
+      <button type="button" class="gnb-btn"><i class="fas fa-passport"></i><span>지원자격</span><i class="fas fa-chevron-down gnb-caret"></i></button>
+      <div class="gnb-sub">
+        <a href="#" onclick="gnbGo(openGuideModal);return false;">자격요건 가이드</a>
+        <a href="#" onclick="gnbGo(openNoviceGuide);return false;">초보자 가이드</a>
+        <a href="#" onclick="gnbGo(openApplyVideos);return false;">원서접수 가이드</a>
+        <a href="#" onclick="gnbGo(openDocsGuide);return false;">서류준비 가이드</a>
+      </div>
+    </div>
+    <div class="gnb-item has-sub">
+      <button type="button" class="gnb-btn"><i class="fas fa-university"></i><span>대학·전형</span><i class="fas fa-chevron-down gnb-caret"></i></button>
+      <div class="gnb-sub">
+        <a href="#" onclick="gnbGo(() => openPage('scheduleOverlay'));return false;">전형일정</a>
+        <a href="#" onclick="gnbGo(openUnivModal);return false;">대학정보</a>
+        <a href="#" onclick="gnbGo(openDeptModal);return false;">학과정보</a>
+        <a href="#" onclick="gnbGo(() => openPage('admOverlay'));return false;">전형정보</a>
+      </div>
+    </div>
+    <div class="gnb-item has-sub">
+      <button type="button" class="gnb-btn"><i class="fas fa-chart-pie"></i><span>성적분석</span><i class="fas fa-chevron-down gnb-caret"></i></button>
+      <div class="gnb-sub">
+        <a href="#" onclick="gnbGo(() => openPage('univGradeOverlay'));return false;">입학요건분석</a>
+        <a href="#" onclick="gnbGo(() => openPage('gradeOverlay'));return false;">고교성적입력</a>
+      </div>
+    </div>
+    <div class="gnb-item">
+      <button type="button" class="gnb-btn" onclick="gnbGo(() => openTopik(''))"><i class="fas fa-language"></i><span>TOPIK 준비</span></button>
+    </div>
+    <div class="gnb-item">
+      <button type="button" class="gnb-btn" onclick="gnbGo(() => openPage('dataOverlay'))"><i class="fas fa-database"></i><span>자료실</span></button>
+    </div>
+    <div class="gnb-item has-sub">
+      <button type="button" class="gnb-btn"><i class="fas fa-comments"></i><span>입시상담</span><i class="fas fa-chevron-down gnb-caret"></i></button>
+      <div class="gnb-sub">
+        <a href="#" onclick="gnbGo(() => openPage('consultOverlay'));return false;">입학상담</a>
+        <a href="#" onclick="gnbGo(() => openPage('compOverlay'));return false;">서류·면접상담</a>
+      </div>
+    </div>
+    <div class="gnb-item">
+      <button type="button" class="gnb-btn" onclick="gnbGo(openCMS)"><i class="fas fa-cogs"></i><span>메뉴편집</span></button>
+    </div>
   </div>
   <div class="nav-util">
     <div class="icon-circle"><i class="fas fa-bell"></i></div>
     <div class="icon-circle"><i class="fas fa-user"></i></div>
   </div>
 </nav>
+<script>
+/* 상단 메뉴 : 하위 메뉴는 마우스를 올리면 열리고, 터치 화면에서는 눌러서 열고 닫음 */
+function gnbClose() { document.querySelectorAll('.gnb-item.open').forEach(el => el.classList.remove('open')); }
+function gnbGo(fn) { gnbClose(); if (document.activeElement) document.activeElement.blur(); fn(); }
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.gnb-item.has-sub > .gnb-btn');
+  const item = btn && btn.parentElement;
+  const wasOpen = item && item.classList.contains('open');
+  if (!e.target.closest('.gnb-sub')) gnbClose();
+  if (item && !wasOpen) item.classList.add('open');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') gnbClose(); });
+</script>
 
 <!-- MAIN CONTENT -->
 <div class="main-wrap" id="mainWrap">
@@ -5906,6 +5939,14 @@ const I18N = {
   "입학상담": { zh: "入学咨询", en: "Counseling" },
   "전형일정": { zh: "招生日程", en: "Schedule" },
   "메뉴편집": { zh: "编辑菜单", en: "Edit Menu" },
+  "대학·전형": { zh: "大学·招生", en: "Universities" },
+  "TOPIK 준비": { zh: "TOPIK备考", en: "TOPIK Prep" },
+  "자료실": { zh: "资料室", en: "Resources" },
+  "입시상담": { zh: "升学咨询", en: "Consulting" },
+  "자격요건 가이드": { zh: "申请资格指南", en: "Eligibility Guide" },
+  "초보자 가이드": { zh: "新手指南", en: "Beginner Guide" },
+  "원서접수 가이드": { zh: "网上报名指南", en: "How to Apply" },
+  "서류준비 가이드": { zh: "材料准备指南", en: "Document Guide" },
   "홈으로": { zh: "返回首页", en: "Home" },
   "더보기": { zh: "更多", en: "More" },
   "더보기 ‹ ›": { zh: "更多 ‹ ›", en: "More ‹ ›" },
