@@ -99,6 +99,42 @@
         { key: 'terms', label: '모집 학기 (예: 봄·가을)', type: 'i18n' },
       ],
     },
+    topik: {
+      label: 'TOPIK 강의·자료', page: 'TOPIK 준비·강의 페이지 (영역별 다섯 가지 탭)',
+      summary: it => {
+        const c = (LISTS.topikCourses || []).find(x => x.id === it.course);
+        const part = (TOPIK_PARTS.find(p => p[0] === it.part) || TOPIK_LINK_PART)[1];
+        return `[${c ? topikCourseLabel(c) : it.course || '-'} · ${part}${Number(it.unit) ? ' · 유형 ' + it.unit : ''}] ${ko(it.title)}`;
+      },
+      fields: [
+        { key: 'course', label: '영역 (TOPIK 영역 목록에서 고름)', type: 'select', get options() { return (LISTS.topikCourses || []).map(c => [c.id, topikCourseLabel(c)]); } },
+        { key: 'part', label: '탭', type: 'select', options: [['notes', 'Key Notes (핵심 요약)'], ['lecture', 'Lectures (강의)'], ['class', 'Class Notes (수업 자료)'], ['questions', 'Exam Questions (문제)'], ['past', 'Past Papers (기출)'], ['links', '추천 사이트 (왼쪽 아래 링크)']] },
+        { key: 'unit', label: '유형 번호 (영역의 유형 목록에서 몇 번째인지 · 0 = 영역 공통)', type: 'number' },
+        { key: 'title', label: '제목', type: 'i18n', required: true },
+        { key: 'desc', label: '설명 (카드에 두 줄까지 표시)', type: 'i18n', multiline: true },
+        { key: 'type', label: '누르면 여는 방식', type: 'select', options: [['', '탭 기본값 (Key Notes=글, Lectures=영상, 나머지=파일)'], ['video', '강의 영상 (유튜브·비메오·mp4 주소)'], ['file', '파일 (PDF 등)'], ['link', '링크 (인터넷 주소)'], ['article', '글 (아래 본문)']] },
+        { key: 'url', label: '영상·파일·링크 주소 — 주소를 입력하거나 파일을 올리세요', type: 'file' },
+        { key: 'html', label: '본문 (글 형식일 때 · HTML 가능)', type: 'i18n', multiline: true },
+        { key: 'instructor', label: '강사 (Lectures 탭)', type: 'select', options: [['', '없음'], ['a', '원어민 강사 (한국어)'], ['b', 'Test Daily 강사 (중국어 해설)']] },
+        { key: 'thumb', label: '표지 이미지 (선택 — 유튜브 영상은 자동)', type: 'file', accept: 'image/*' },
+        { key: 'meta', label: '작은 글씨 정보 (예: 15분 · 중급)', type: 'i18n' },
+        { key: 'pinned', label: '추천 표시 (맨 앞에 보임)', type: 'select', options: [['', '아니요'], ['1', '예']] },
+        { key: 'date', label: '게시일', type: 'date' },
+      ],
+    },
+    topikCourses: {
+      label: 'TOPIK 영역', page: 'TOPIK 준비·강의 페이지 (영역 찾기 · 왼쪽 유형 목록)',
+      summary: it => `${topikCourseLabel(it)} (${it.id || 'ID 없음'})`,
+      fields: [
+        { key: 'id', label: '영역 ID (영문·숫자, 예: t2-write — 자료가 이 ID로 연결되므로 바꾸지 마세요)', type: 'text', required: true },
+        { key: 'exam', label: '시험', type: 'select', options: [['topik1', 'TOPIK I (1~2급)'], ['topik2', 'TOPIK II (3~6급)']] },
+        { key: 'emoji', label: '아이콘 이모지 (예: 🎧)', type: 'text' },
+        { key: 'name', label: '영역 이름 (예: 쓰기)', type: 'i18n', required: true },
+        { key: 'desc', label: '설명 (예: TOPIK II 쓰기 · 4문항 · 50분)', type: 'i18n' },
+        { key: 'units', label: '유형 목록 (한 줄에 하나 · 순서가 유형 번호)', type: 'i18n', multiline: true },
+        { key: 'status', label: '표시 상태', type: 'select', options: [['', '자동 (자료가 있으면 열림)'], ['open', '항상 열림'], ['soon', '준비 중으로 표시']] },
+      ],
+    },
   };
 
   /* 편집 모드 도구 막대의 '페이지 이동' */
@@ -109,6 +145,7 @@
     ['메인 (로그인 전 사이드바)', () => { logoutUser(); showHome(); }],
     ['메인 (로그인 후 사이드바)', () => loginUser()],
     ['전형일정', () => openPage('scheduleOverlay')],
+    ['TOPIK 준비·강의', () => openTopik('')],
     ['직업정보', () => openJobModal()],
     ['대학정보', () => openPage('univOverlay')],
     ['학과정보', () => openPage('deptOverlay')],

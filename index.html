@@ -950,6 +950,7 @@ a { text-decoration: none; color: inherit; cursor: pointer; }
 .side-float-btn:nth-child(2) { background: #26a69a; }
 .side-float-btn:nth-child(3) { background: #00897b; }
 .side-float-btn:nth-child(4) { background: #00796b; }
+.side-float-btn:nth-child(5) { background: #00695c; }
 .side-float-btn:hover { filter: brightness(1.1); }
 
 /* ===== FOOTER ===== */
@@ -1216,6 +1217,10 @@ a { text-decoration: none; color: inherit; cursor: pointer; }
   <div class="icon-nav-item" onclick="openPage('admOverlay')" style="cursor:pointer;">
     <div class="icon-circle"><i class="fas fa-file-alt"></i></div>
     <span class="nav-label">전형정보</span>
+  </div>
+  <div class="icon-nav-item" onclick="openTopik('')" style="cursor:pointer;">
+    <div class="icon-circle"><i class="fas fa-language"></i></div>
+    <span class="nav-label">TOPIK 준비·강의</span>
   </div>
   <div class="icon-nav-item" onclick="openPage('univGradeOverlay')" style="cursor:pointer;">
     <div class="icon-circle"><i class="fas fa-chart-pie"></i></div>
@@ -1571,6 +1576,7 @@ a { text-decoration: none; color: inherit; cursor: pointer; }
   <div class="side-float-btn" onclick="openNoviceGuide()" data-i18n="float.novice">초보자<br>가이드</div>
   <div class="side-float-btn" onclick="openApplyVideos()" data-i18n="float.apply">원서접수<br>가이드</div>
   <div class="side-float-btn" onclick="openDocsGuide()" data-i18n="float.docs">서류준비<br>가이드</div>
+  <div class="side-float-btn" onclick="openTopik('')" data-i18n="float.topik">TOPIK<br>가이드</div>
 </div>
 
 
@@ -2928,6 +2934,1017 @@ a.adm-result-btn { display: inline-block; }
   </div>
 </div>
 
+<!-- ===== TOPIK 준비·강의 : 첫 화면(다섯 가지 구성 · 영역 찾기) + 영역 화면(유형 · 다섯 가지 탭) + AI 튜터 ===== -->
+<style>
+#topikOverlay { background: #fff; padding-bottom: 0; }
+.lc-wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+/* 첫 화면 */
+.lc-hero { background: linear-gradient(135deg, #1c2737, #1b455c 55%, #0e6b77); color: #fff; }
+.lc-hero .lc-wrap { display: grid; grid-template-columns: 1fr 320px; gap: 32px; align-items: center; padding-top: 44px; padding-bottom: 44px; }
+.lc-kicker { font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #7ee8f5; }
+.lc-title { font-size: clamp(21px, 3.2vw, 46px); font-weight: 800; line-height: 1.15; margin-top: 10px; }
+.lc-ins-h { margin-top: 28px; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: rgba(255,255,255,0.6); }
+.lc-ins { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; max-width: 680px; }
+.lc-ins div { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 12px 16px; }
+.lc-ins b { display: block; font-size: 11px; letter-spacing: 0.08em; color: #7ee8f5; }
+.lc-ins strong { display: block; font-size: 17px; margin-top: 2px; }
+.lc-ins span { display: block; font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+.lc-ins-note { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 8px; }
+.lc-ai { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 18px; }
+.lc-ai-row { display: flex; gap: 12px; align-items: flex-start; }
+.lc-bubble { background: #fff; color: #1f2937; border-radius: 4px 16px 16px 16px; padding: 12px 14px; font-size: 14px; line-height: 1.6; min-height: 70px; }
+.ai-char { visibility: hidden; }
+.ai-char.on { visibility: visible; }
+.lc-ai .study-btn { margin-top: 12px; background: #7ee8f5; border-color: #7ee8f5; color: #0f172a; }
+.lc-sec { padding-top: 36px; }
+.lc-sec h2 { font-size: 24px; font-weight: 800; color: #1f2937; margin-bottom: 14px; }
+.lc-exam-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.lc-exam-tab { border: none; border-radius: 22px; padding: 9px 22px; font-size: 15px; font-weight: 700; background: #f1f5f9; color: #374151; cursor: pointer; font-family: inherit; }
+.lc-exam-tab:hover { background: #e2e8f0; }
+.lc-exam-tab.on { background: #0f172a; color: #fff; }
+.lc-blurb { font-size: 14px; color: #6b7280; margin: 10px 0 16px; }
+.lc-courses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.lc-course { display: flex; align-items: center; gap: 14px; border-radius: 12px; padding: 14px 16px; border: 1px solid #e5e7eb; color: #9ca3af; cursor: pointer; }
+.lc-course:focus, .lc-course:focus-visible { outline: none; }
+.lc-course.open { background: #f0fdff; color: #1f2937; }
+.lc-course:hover { background: #f0fdff; }
+.lc-course-emoji { width: 48px; height: 48px; flex-shrink: 0; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.lc-course:not(.open) .lc-course-emoji { filter: grayscale(1); background: #f9fafb; box-shadow: none; }
+.lc-course-name { display: block; font-size: 16px; font-weight: 700; }
+.lc-course:not(.open) .lc-course-name { color: #6b7280; }
+.lc-course-sub { display: block; font-size: 12px; margin-top: 2px; }
+.lc-course.open .lc-course-sub { color: #00838f; }
+.lc-course > i { margin-left: auto; color: #00838f; }
+.lc-bottom { height: 40px; }
+
+/* 영역 화면 */
+.lc-chead { border-bottom: 1px solid #e5e7eb; }
+.lc-chead .lc-wrap { padding-top: 20px; padding-bottom: 0; }
+.lc-back { background: none; border: none; color: #6b7280; font-size: 13px; cursor: pointer; padding: 0; font-family: inherit; }
+.lc-back:hover { color: #00838f; }
+.lc-chead-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+.lc-ctitle { font-size: 26px; font-weight: 800; color: #111827; display: flex; align-items: center; gap: 10px; }
+.lc-cdesc { font-size: 13px; color: #6b7280; margin-top: 4px; line-height: 1.6; }
+.lc-ctools { display: flex; gap: 8px; align-items: center; }
+.study-search { display: flex; align-items: center; border: 1px solid #cfd8dc; border-radius: 20px; padding: 0 12px; background: #fff; }
+.study-search input { border: none; outline: none; padding: 8px 6px; font-size: 13px; width: 180px; font-family: inherit; background: none; }
+.study-search i { color: #90a4ae; font-size: 13px; }
+.lc-tabs { display: flex; gap: 4px; margin-top: 16px; overflow-x: auto; }
+.lc-tab { display: flex; align-items: center; gap: 8px; padding: 11px 16px; border: none; background: none; border-bottom: 3px solid transparent; font-size: 15px; font-weight: 600; color: #6b7280; cursor: pointer; white-space: nowrap; font-family: inherit; }
+.lc-tab i { font-size: 15px; }
+.lc-tab small { font-size: 11px; font-weight: 700; background: #f1f5f9; color: #64748b; border-radius: 8px; padding: 1px 7px; }
+.lc-tab:hover { color: #111827; }
+.lc-tab.on { color: #00838f; border-bottom-color: #00a5bb; }
+.lc-tab.on small { background: #e0f7fa; color: #00838f; }
+.lc-cbody { display: flex; gap: 28px; align-items: flex-start; padding-top: 22px; padding-bottom: 40px; }
+.lc-units { width: 250px; flex-shrink: 0; position: sticky; top: 16px; }
+.lc-units-h { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: #9ca3af; padding: 0 10px 8px; }
+.lc-unit { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; font-size: 14px; color: #374151; cursor: pointer; }
+.lc-unit:hover { background: #f1f5f9; }
+.lc-unit.on { background: #e0f7fa; color: #006d7a; font-weight: 700; }
+.lc-unit-no { width: 22px; height: 22px; flex-shrink: 0; border-radius: 6px; background: #f1f5f9; color: #64748b; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.lc-unit.on .lc-unit-no { background: #00a5bb; color: #fff; }
+.lc-unit .study-n { margin-left: auto; font-size: 11px; color: #9ca3af; font-weight: 700; }
+.lc-side-links { margin-top: 18px; padding-top: 14px; border-top: 1px solid #f1f5f9; }
+.lc-side-links .study-link { display: flex; margin-bottom: 6px; }
+.lc-main { flex: 1; min-width: 0; }
+.study-list-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; font-size: 18px; font-weight: 800; color: #111827; margin-bottom: 12px; }
+.study-list-h small { font-size: 13px; font-weight: 500; color: #6b7280; }
+.lc-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.lc-filters:empty { display: none; }
+.lc-chip { padding: 6px 13px; border-radius: 16px; border: 1px solid #cfd8dc; background: #fff; font-size: 13px; color: #546e7a; cursor: pointer; font-family: inherit; }
+.lc-chip:hover { border-color: #00a5bb; color: #00838f; }
+.lc-chip.on { background: #0f172a; border-color: #0f172a; color: #fff; font-weight: 700; }
+.lc-chip small { opacity: 0.7; margin-left: 4px; }
+
+.study-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 20px; border: 1px solid #2db4a8; background: #fff; color: #00796b; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; }
+.study-btn:hover { background: #2db4a8; color: #fff; }
+.study-btn.solid { background: #2db4a8; color: #fff; }
+.study-btn.solid:hover { background: #00897b; }
+.study-info { display: none; background: linear-gradient(135deg, #e0f2f1, #f1f8e9); border-radius: 14px; padding: 16px 20px; margin-bottom: 16px; }
+.study-info.on { display: block; }
+.study-info-text { font-size: 13px; color: #37474f; line-height: 1.75; }
+.study-info-text strong { color: #00695c; }
+.study-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.study-facts span { background: #fff; border-radius: 8px; padding: 5px 11px; font-size: 12px; color: #455a64; }
+.study-facts b { color: #00796b; }
+.study-info-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.study-link { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 16px; background: #fff; border: 1px solid #cfd8dc; color: #37474f; font-size: 12px; font-weight: 600; cursor: pointer; }
+.study-link:hover { border-color: #2db4a8; color: #00796b; }
+
+/* 다섯 가지 구성 카드 */
+.study-parts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.study-part { position: relative; display: block; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px 16px 16px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+.study-part:hover { border-color: #00bcd4; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
+.study-part > i { font-size: 28px; color: #00a5bb; }
+.study-part-title { font-size: 17px; font-weight: 700; color: #1f2937; margin-top: 12px; }
+.study-part-sub { font-size: 14px; color: #4b5563; margin-top: 4px; line-height: 1.5; }
+.study-part-n { position: absolute; top: 12px; right: 12px; font-size: 11px; font-weight: 800; color: #00838f; background: #e0f7fa; border-radius: 10px; padding: 1px 8px; }
+.study-part-n.zero { color: #b0bec5; background: #f5f5f5; }
+
+/* 자료 카드 */
+.study-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.st-card { position: relative; background: #fff; border: 1px solid #e0e0e0; border-radius: 14px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; transition: transform 0.15s, box-shadow 0.15s; }
+.st-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,0.1); }
+.st-thumb { position: relative; height: 124px; display: flex; align-items: center; justify-content: center; font-size: 34px; color: #7ee8f5; background: linear-gradient(135deg, #1c2737, #1b455c 55%, #0e6b77) center / cover no-repeat; }
+.st-thumb.p-lecture { background-image: linear-gradient(135deg, #172033, #1e3a5f 60%, #24577a); }
+.st-thumb.p-class { background-image: linear-gradient(135deg, #1c2737, #25405a 55%, #2f6070); }
+.st-thumb.p-questions { background-image: linear-gradient(135deg, #1b2a3a, #145660 55%, #0b7f86); }
+.st-thumb.p-past { background-image: linear-gradient(135deg, #20283a, #2c3e50 55%, #3b5b6b); }
+.st-thumb.has-img { color: #fff; }
+.st-thumb.has-img i { background: rgba(0,0,0,0.45); border-radius: 50%; width: 54px; height: 54px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.st-type { position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: #fff; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 8px; }
+.st-pin { position: absolute; right: 10px; top: 10px; background: #7ee8f5; color: #0f172a; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 8px; }
+.st-ins { position: absolute; left: 10px; bottom: 10px; background: rgba(15,23,42,0.75); color: #7ee8f5; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 2px 8px; }
+.st-body { padding: 14px 16px 6px; flex: 1; }
+.st-cat { font-size: 11px; font-weight: 700; color: #00838f; margin-bottom: 4px; }
+.st-title { font-size: 15px; font-weight: 800; color: #1f2937; line-height: 1.4; }
+.st-desc { font-size: 12px; color: #6b7280; line-height: 1.6; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.st-meta { font-size: 11px; color: #9ca3af; margin-top: 6px; }
+.st-foot { padding: 10px 16px 14px; font-size: 13px; font-weight: 700; color: #00838f; display: flex; align-items: center; gap: 6px; }
+.study-empty { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: #90a4ae; font-size: 14px; background: #fafafa; border: 1px dashed #cfd8dc; border-radius: 14px; line-height: 1.8; }
+.study-empty i { font-size: 30px; color: #cfd8dc; display: block; margin-bottom: 8px; }
+
+/* 강의 보기 · 학습 글 창 */
+.study-viewer { display: none; position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; padding: 20px; }
+.study-viewer.open { display: flex; }
+.sv-box { background: #fff; border-radius: 16px; width: min(960px, 100%); max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+.sv-head { display: flex; align-items: flex-start; gap: 12px; padding: 18px 22px 12px; border-bottom: 1px solid #eee; position: sticky; top: 0; background: #fff; z-index: 1; }
+.sv-head h3 { font-size: 19px; font-weight: 800; color: #222; line-height: 1.4; }
+.sv-cat { font-size: 12px; font-weight: 700; color: #00897b; margin-bottom: 3px; }
+.sv-close { margin-left: auto; background: none; border: none; font-size: 22px; color: #90a4ae; cursor: pointer; padding: 2px 6px; }
+.sv-media { background: #000; }
+.sv-media:empty { display: none; }
+.sv-media iframe, .sv-media video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+.sv-body { padding: 18px 22px; font-size: 14px; color: #333; line-height: 1.85; }
+.sv-body:empty { display: none; }
+.sv-body h2 { font-size: 18px; font-weight: 800; margin: 16px 0 8px; color: #222; }
+.sv-body h3 { font-size: 15px; font-weight: 800; margin: 14px 0 6px; color: #00695c; }
+.sv-body p { margin-bottom: 10px; }
+.sv-body ul, .sv-body ol { padding-left: 22px; margin-bottom: 10px; }
+.sv-body table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 13px; }
+.sv-body th, .sv-body td { border: 1px solid #e0e0e0; padding: 7px 10px; text-align: center; }
+.sv-body th { background: #f0faf9; color: #00695c; }
+.sv-body img { max-width: 100%; border-radius: 8px; }
+.sv-body a { color: #00796b; text-decoration: underline; }
+.sv-desc { font-size: 13px; color: #607d8b; padding: 14px 22px 0; }
+.sv-desc:empty { display: none; }
+.sv-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 22px 20px; }
+.sv-actions:empty { display: none; }
+
+/* AI 튜터 · 3D 로봇 (SAT 복습용과 같은 모양) */
+.aibot { position: relative; display: block; }
+.aibot-still { pointer-events: none; }
+.aibot-scene { position: absolute; left: 47%; top: 63%; transform-style: preserve-3d; transform: scale(var(--aibot-scale, 1)) rotateX(-10deg) rotateY(32deg); }
+.aibot-part, .aibot-anim, .aibot-cube { position: absolute; transform-style: preserve-3d; }
+.aibot-anim { position: relative; display: block; }
+.aibot-look { position: relative; display: block; transform-style: preserve-3d; transform: rotateY(var(--aibot-yaw, 0deg)) rotateX(var(--aibot-pitch, 9deg)); transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1); }
+.aibot-f { position: absolute; box-sizing: border-box; backface-visibility: hidden; }
+.aibot-gray .aibot-ft { background: linear-gradient(180deg, #f2f4f6, #e0e4e9); }
+.aibot-gray .aibot-bk { background: #c9ced5; }
+.aibot-gray .aibot-lf { background: linear-gradient(180deg, #b9c0c9, #9ea6b1); }
+.aibot-gray .aibot-rt { background: #d4d9df; }
+.aibot-gray .aibot-tp { background: #fafbfc; }
+.aibot-gray .aibot-bt { background: #9aa2ad; }
+.aibot-hand .aibot-ft { background: #d3d8df; }
+.aibot-hand .aibot-bk, .aibot-hand .aibot-rt { background: #c2c8d0; }
+.aibot-hand .aibot-lf { background: #a2aab4; }
+.aibot-hand .aibot-tp { background: #eceff3; }
+.aibot-hand .aibot-bt { background: #8f97a3; }
+.aibot-dark .aibot-ft, .aibot-dark .aibot-bk, .aibot-dark .aibot-rt { background: #6b737f; }
+.aibot-dark .aibot-lf { background: #535a65; }
+.aibot-dark .aibot-tp { background: #7c8591; }
+.aibot-dark .aibot-bt { background: #444a53; }
+.aibot-laptop .aibot-ft { background: linear-gradient(160deg, #7a838e, #5f6873); }
+.aibot-laptop .aibot-bk { background: #262a31; }
+.aibot-laptop .aibot-lf { background: #4f5762; }
+.aibot-laptop .aibot-rt { background: #69727d; }
+.aibot-laptop .aibot-tp { background: #858d98; }
+.aibot-laptop .aibot-bt { background: #4a515b; }
+.aibot-screen { position: absolute; inset: 12%; border-radius: 18%; background: #14161c; box-shadow: inset 0 0 0 2px #2a2e38; display: flex; align-items: center; justify-content: center; gap: 22%; }
+.aibot-eye { width: 16%; aspect-ratio: 1; background: #fff; transform: rotate(45deg); animation: aibot-blink 4.2s infinite; }
+.aibot-brand { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font: 800 7px/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing: -0.15px; white-space: nowrap; }
+.aibot-keys { position: absolute; inset: 18% 12%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+.aibot-keys i { background: #5d6671; border-radius: 1px; animation: aibot-key 0.6s steps(1) infinite; }
+.aibot-keys i:nth-child(3n) { animation-delay: 0.2s; }
+.aibot-keys i:nth-child(4n) { animation-delay: 0.4s; }
+.aibot-handL { animation: aibot-type 0.36s ease-in-out infinite; }
+.aibot-handR { animation: aibot-type 0.36s ease-in-out infinite; animation-delay: 0.18s; }
+.aibot-armL { animation: aibot-arm 0.36s ease-in-out infinite; }
+.aibot-armR { animation: aibot-arm 0.36s ease-in-out infinite; animation-delay: 0.18s; }
+.aibot-head { animation: aibot-bob 1.44s ease-in-out infinite; }
+.aibot-lid { transform: rotateX(-12deg); }
+@keyframes aibot-type { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-7px); } }
+@keyframes aibot-arm { 0%, 100% { transform: rotateX(0); } 45% { transform: rotateX(13deg); } }
+@keyframes aibot-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes aibot-blink { 0%, 94%, 100% { transform: scaleY(1) rotate(45deg); } 96% { transform: scaleY(0.12) rotate(45deg); } }
+@keyframes aibot-key { 0% { background: #5d6671; } 50% { background: #eef2f7; } }
+.aibot-still .aibot-handL, .aibot-still .aibot-handR, .aibot-still .aibot-armL, .aibot-still .aibot-armR, .aibot-still .aibot-head, .aibot-still .aibot-eye, .aibot-still .aibot-keys i { animation: none; }
+.aibot-avatar { width: 38px; height: 38px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+.lc-ai-robot { width: 64px; height: 64px; }
+
+.ai-fab { position: fixed; right: 11px; bottom: 86px; z-index: 880; width: 62px; height: 62px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; background: none; border-radius: 12px; cursor: grab; touch-action: none; transition: transform 0.15s ease; }
+.ai-fab:hover { transform: translateY(-2px); }
+.ai-fab:active { transform: scale(0.96); }
+.ai-fab.dragging, .ai-fab.dragging:hover { cursor: grabbing; transform: scale(1.06); }
+.ai-overlay { display: none; position: fixed; inset: 0; z-index: 940; background: rgba(15,23,42,0.35); }
+.ai-overlay.show { display: block; }
+.ai-panel { display: none; position: fixed; top: 0; right: 0; z-index: 950; width: 420px; max-width: 100vw; height: 100vh; background: #fff; box-shadow: -8px 0 30px rgba(0,0,0,0.15); flex-direction: column; overflow: hidden; }
+.ai-panel.open { display: flex; }
+.ai-panel.left { left: 0; right: auto; box-shadow: 8px 0 30px rgba(0,0,0,0.15); }
+.ai-panel.floating { border-radius: 14px; max-width: calc(100vw - 24px); box-shadow: 0 12px 40px rgba(0,0,0,0.22); }
+.ai-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid #e5e7eb; color: #1f2937; flex-shrink: 0; }
+.ai-panel.floating .ai-head { cursor: move; touch-action: none; }
+.ai-head b { display: block; font-size: 15px; }
+.ai-head small { display: block; font-size: 11px; color: #9ca3af; }
+.ai-close { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border: 1px solid #e5e7eb; border-radius: 16px; background: #fff; color: #4b5563; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.ai-close:hover { background: #f9fafb; }
+.ai-dockbar { display: flex; align-items: center; gap: 6px; padding: 8px 20px; border-bottom: 1px solid #e5e7eb; background: #f9fafb; flex-shrink: 0; }
+.ai-dockbar > span { margin-right: 4px; color: #6b7280; font-size: 11px; font-weight: 600; }
+.ai-dockbar button { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; color: #6b7280; font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.ai-dockbar button:hover { border-color: #14b8a6; color: #0d9488; }
+.ai-dockbar button.on { background: #0d9488; border-color: #0d9488; color: #fff; }
+.ai-resize { display: none; position: absolute; left: 0; top: 0; width: 6px; height: 100%; cursor: ew-resize; z-index: 5; }
+.ai-panel.floating .ai-resize { display: block; }
+.ai-ctx { display: flex; align-items: center; gap: 6px; margin: 10px 12px 0; padding: 7px 10px; background: #e0f7fa; color: #006d7a; border-radius: 10px; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+.ai-ctx span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-ctx button { background: none; border: none; color: #006d7a; cursor: pointer; font-size: 13px; }
+.ai-msgs { flex: 1; overflow-y: auto; padding: 16px 20px; background: #fafafa; }
+.ai-line { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 14px; }
+.ai-line.user { flex-direction: row-reverse; }
+.ai-user-avatar { width: 32px; height: 32px; border-radius: 50%; background: #e5e7eb; color: #6b7280; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ai-msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.6; word-break: break-word; }
+.ai-msg.user { background: #667eea; color: #fff; border-bottom-right-radius: 2px; }
+.ai-msg.assistant { background: #f3f4f6; color: #1f2937; border-bottom-left-radius: 2px; }
+.ai-msg.error { background: #fff8e1; color: #8d6e00; }
+.ai-msg code { background: rgba(0,0,0,0.06); border-radius: 4px; padding: 0 4px; }
+.ai-welcome { padding: 8px 0 20px; }
+.ai-welcome h3 { margin: 0 0 6px; color: #1f2937; font-size: 24px; line-height: 1.35; }
+.ai-welcome p { color: #6b7280; font-size: 14px; line-height: 1.7; }
+.ai-typing { display: inline-flex; gap: 4px; }
+.ai-typing i { width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; animation: aiDot 1s infinite; }
+.ai-typing i:nth-child(2) { animation-delay: 0.15s; }
+.ai-typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes aiDot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+.ai-quick { margin: 0 20px 12px; padding: 0 14px; background: #f9fafb; border-radius: 16px; flex-shrink: 0; }
+.ai-quick:empty { display: none; }
+.ai-quick button { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 4px; border: 0; border-bottom: 1px solid #eef0f2; background: none; color: #374151; font-size: 14px; text-align: left; cursor: pointer; font-family: inherit; }
+.ai-quick button:last-child { border-bottom: 0; }
+.ai-quick button::after { content: '›'; color: #d1d5db; }
+.ai-quick button:hover { color: #0d9488; }
+.ai-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #eef2f6; flex-shrink: 0; }
+.ai-form textarea { flex: 1; resize: none; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 11px; font-size: 14px; font-family: inherit; height: 42px; max-height: 120px; outline: none; background: #f9fafb; }
+.ai-form textarea:focus { border-color: #0d9488; background: #fff; }
+.ai-form button { width: 42px; border: none; border-radius: 8px; background: #0d9488; color: #fff; font-size: 15px; cursor: pointer; }
+.ai-form button:disabled { background: #b0bec5; cursor: default; }
+.ai-note { font-size: 10.5px; color: #9ca3af; text-align: center; padding: 0 12px 8px; }
+@media (max-width: 900px) {
+  .lc-hero .lc-wrap { grid-template-columns: 1fr; }
+  .study-parts { grid-template-columns: repeat(2, 1fr); }
+  .lc-courses { grid-template-columns: 1fr; }
+  .lc-cbody { flex-direction: column; }
+  .lc-units { width: 100%; position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aibot-look { transition: none; }
+  .aibot-handL, .aibot-handR, .aibot-armL, .aibot-armR, .aibot-head, .aibot-eye, .aibot-keys i { animation: none; }
+}
+</style>
+
+<div class="info-overlay" id="topikOverlay">
+  <div class="info-topbar">
+    <i class="fas fa-home" style="cursor:pointer;" onclick="showHome()"></i>
+    <span class="bc-sep">›</span><a href="#" onclick="openTopik('');return false;">TOPIK 준비·강의</a>
+    <span id="topikCrumbs" data-cms-skip></span>
+    <button class="info-close-btn" onclick="showHome()"><i class="fas fa-home"></i> 홈으로</button>
+  </div>
+
+  <!-- 첫 화면 -->
+  <div id="topikLanding">
+    <section class="lc-hero">
+      <div class="lc-wrap">
+        <div>
+          <p class="lc-kicker">TOPIK — 유형별로</p>
+          <h1 class="lc-title">배우고, 풀고, 합격까지.</h1>
+          <div class="lc-ins-h">같은 유형을 두 강사의 강의로</div>
+          <div class="lc-ins" id="topikInstructors" data-cms-skip></div>
+          <div class="lc-ins-note">강의 화면에서 버튼 하나로 두 강사를 바꿔 들을 수 있어요.</div>
+        </div>
+        <div class="lc-ai" id="topikAiPreview">
+          <div class="lc-ai-row"><span class="aibot-avatar lc-ai-robot" data-ai-robot="64"></span>
+            <div class="lc-bubble" id="topikAiBubble" data-cms-skip></div></div>
+          <button class="study-btn" data-ai-open="1"><i class="fas fa-comments"></i> AI 튜터에게 물어보기</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="lc-sec"><div class="lc-wrap">
+      <h2>모든 유형은 다섯 가지로 구성됩니다</h2>
+      <div class="study-parts" id="topikParts" data-cms-skip></div>
+    </div></section>
+
+    <section class="lc-sec" id="topikSubjects"><div class="lc-wrap">
+      <h2>영역 찾기</h2>
+      <div class="lc-exam-tabs" id="topikExamTabs" data-cms-skip></div>
+      <p class="lc-blurb" id="topikExamBlurb" data-cms-skip></p>
+      <div class="study-info" data-exam="topik1">
+        <div class="study-info-text" data-i18n="topik.info1"><strong>TOPIK I</strong>은 초급(1~2급) 시험입니다. <strong>듣기 30문항(40분)</strong>과 <strong>읽기 40문항(60분)</strong>으로 200점 만점이며, 80점 이상이면 1급, 140점 이상이면 2급입니다.</div>
+        <div class="study-facts" data-i18n="topik.facts1"><span>듣기 <b>30문항 · 40분</b></span><span>읽기 <b>40문항 · 60분</b></span><span>1급 <b>80점 이상</b></span><span>2급 <b>140점 이상</b></span></div>
+        <div class="study-info-btns">
+          <button class="study-btn solid" onclick="openPage('scheduleOverlay')"><i class="fas fa-calendar-alt"></i> 전형일정 보기</button>
+          <a class="study-btn" href="https://www.topik.go.kr" target="_blank" rel="noopener">topik.go.kr 공식 사이트 ↗</a>
+        </div>
+      </div>
+      <div class="study-info" data-exam="topik2">
+        <div class="study-info-text" data-i18n="topik.info2"><strong>TOPIK II</strong>는 중·고급(3~6급) 시험입니다. <strong>듣기 50문항(60분) · 쓰기 4문항(50분) · 읽기 50문항(70분)</strong>으로 300점 만점입니다. 한국 대학 외국인 특별전형은 보통 <strong>3급 이상</strong>, 인기 대학·학과는 <strong>4급 이상</strong>을 요구합니다.</div>
+        <div class="study-facts" data-i18n="topik.facts2"><span>3급 <b>120점 이상</b></span><span>4급 <b>150점 이상</b></span><span>5급 <b>190점 이상</b></span><span>6급 <b>230점 이상</b></span><span>성적 인정 <b>응시일로부터 2년</b></span></div>
+        <div class="study-info-btns">
+          <button class="study-btn solid" onclick="openPage('univGradeOverlay')"><i class="fas fa-university"></i> 대학별 어학 기준</button>
+          <a class="study-btn" href="https://www.topik.go.kr" target="_blank" rel="noopener">topik.go.kr 공식 사이트 ↗</a>
+        </div>
+      </div>
+      <div class="lc-courses" id="topikCourseGrid" data-cms-skip></div>
+      <div class="lc-bottom"></div>
+    </div></section>
+  </div>
+
+  <!-- 영역 화면 -->
+  <div id="topikCourse" style="display:none;">
+    <div class="lc-chead"><div class="lc-wrap">
+      <button class="lc-back" onclick="openTopik('')"><i class="fas fa-arrow-left"></i> 영역 목록</button>
+      <div class="lc-chead-row">
+        <div data-cms-skip><div class="lc-ctitle" id="topikCTitle"></div><div class="lc-cdesc" id="topikCDesc"></div></div>
+        <div class="lc-ctools">
+          <div class="study-search"><i class="fas fa-search"></i><input id="topikSearch" placeholder="이 영역에서 검색" oninput="TOPIK_STATE.q = this.value.trim().toLowerCase(); renderTopikList();"></div>
+          <button class="study-btn solid" data-ai-open="course"><i class="fas fa-robot"></i> AI 튜터</button>
+        </div>
+      </div>
+      <div class="lc-tabs" id="topikTabs" data-cms-skip></div>
+    </div></div>
+    <div class="lc-wrap lc-cbody">
+      <aside class="lc-units" id="topikUnits" data-cms-skip></aside>
+      <div class="lc-main" data-cms-skip>
+        <div class="study-list-h" id="topikListHead"></div>
+        <div class="lc-filters" id="topikFilters"></div>
+        <div class="study-grid" id="topikGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI 튜터 (모든 페이지 오른쪽 아래) -->
+<button class="ai-fab" id="aiFab" data-ai-open="1" data-ai-robot="62" aria-label="AI 튜터에게 물어보세요"></button>
+<div class="ai-overlay" id="aiOverlay" onclick="closeAiTutor()"></div>
+<div class="ai-panel" id="aiPanel" role="dialog" aria-label="AI 튜터">
+  <div class="ai-head" id="aiPanelHead"><span class="aibot-avatar" data-ai-robot="38"></span><div><b>AI 튜터</b><small>TOPIK·한국어 질문을 中文·English·한국어로</small></div><button class="ai-close" id="aiClose" onclick="closeAiTutor()" data-cms-skip></button></div>
+  <div class="ai-dockbar"><span>고정</span><button data-ai-dock="left"><i class="fas fa-outdent"></i> 좌</button><button data-ai-dock="right"><i class="fas fa-outdent fa-flip-horizontal"></i> 우</button><button data-ai-dock="floating"><i class="fas fa-arrows-alt"></i> 분리</button></div>
+  <div class="ai-resize" id="aiResize"></div>
+  <div class="ai-ctx" id="aiCtx" style="display:none;" data-cms-skip><i class="fas fa-book-open"></i><span id="aiCtxText"></span><button onclick="setAiContext(null)"><i class="fas fa-times"></i></button></div>
+  <div class="ai-msgs" id="aiMsgs" data-cms-skip></div>
+  <div class="ai-quick" id="aiQuick" data-cms-skip></div>
+  <form class="ai-form" onsubmit="aiSubmit(event)"><textarea id="aiInput" placeholder="말씀해 주세요..." onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){aiSubmit(event);}"></textarea><button id="aiSend" aria-label="보내기"><i class="fas fa-paper-plane"></i></button></form>
+  <div class="ai-note">AI 답변은 틀릴 수 있어요. 시험 일정·기준은 공식 사이트에서 확인하세요.</div>
+</div>
+
+<div class="study-viewer" id="topikViewer" onclick="if(event.target===this)closeTopikItem()">
+  <div class="sv-box" role="dialog" aria-modal="true" aria-labelledby="svTitle" data-cms-skip>
+    <div class="sv-head"><div><div class="sv-cat" id="svCat"></div><h3 id="svTitle"></h3></div><button class="sv-close" onclick="closeTopikItem()" aria-label="닫기"><i class="fas fa-times"></i></button></div>
+    <div class="sv-media" id="svMedia"></div>
+    <div class="sv-desc" id="svDesc"></div>
+    <div class="sv-body" id="svBody"></div>
+    <div class="sv-actions" id="svActions"></div>
+  </div>
+</div>
+
+<script>
+/* ====== TOPIK 준비·강의 ======
+   영역(과목)·유형(단원)은 LISTS.topikCourses, 강의·자료는 LISTS.topik (메뉴편집 → 목록 관리).
+   영역마다 다섯 가지 구성(Key Notes · Lectures · Class Notes · Exam Questions · Past Papers)을 탭으로 보여 줍니다.
+   화면에 쓰는 한국어 문구는 t() 로 번역합니다 (I18N 사전에 중국어·영어). */
+const TOPIK_EXAMS = {
+  topik1: { name: 'TOPIK I', blurb: '초급 (1~2급) · 듣기 · 읽기' },
+  topik2: { name: 'TOPIK II', blurb: '중·고급 (3~6급) · 듣기 · 쓰기 · 읽기' },
+};
+/* 다섯 가지 구성 : [키, 이름, 설명, 아이콘, 기본 형식] */
+const TOPIK_PARTS = [
+  ['notes', 'Key Notes', '핵심 요약 + AI 설명', 'fas fa-book-open', 'article'],
+  ['lecture', 'Lectures', '원어민 · Test Daily 강의', 'far fa-play-circle', 'video'],
+  ['class', 'Class Notes', '수업 자료', 'far fa-folder-open', 'file'],
+  ['questions', 'Exam Questions', '난이도별 문제 + AI 해설', 'far fa-question-circle', 'file'],
+  ['past', 'Past Papers', '기출 분석', 'fas fa-history', 'file'],
+];
+const TOPIK_LINK_PART = ['links', '추천 사이트', '공식 사이트 · 도구', 'fas fa-external-link-alt', 'link'];
+/* 형식 = 누르면 여는 방식 : [키, 이름, 아이콘, 버튼 글자] */
+const TOPIK_TYPES = [['video', '강의 영상', 'fa-play-circle', '강의 보기'], ['file', '파일 (PDF 등)', 'fa-file-download', '자료 받기'],
+  ['link', '링크 (인터넷 주소)', 'fa-external-link-alt', '바로 가기'], ['article', '글 (본문)', 'fa-book-reader', '읽기']];
+const TOPIK_INSTRUCTORS = {
+  a: { label: '원어민 강사', language: '한국어', desc: '한국인 강사가 한국어로 진행하는 유형 강의' },
+  b: { label: 'Test Daily 강사', language: '중국어 해설', desc: 'Test Daily 강사가 중국어로 풀어 주는 해설 강의' },
+};
+const TOPIK_STATE = { view: 'home', exam: 'topik2', course: '', part: 'notes', unit: null, ins: '', q: '' };
+
+/* 기본 영역·유형 (메뉴편집 → 목록 관리 → TOPIK 영역 에서 바꿀 수 있음). units 는 한 줄에 한 유형 */
+const topikCourseData = [
+  { id: 't1-listen', exam: 'topik1', emoji: '🎧', name: { ko: '듣기', zh: '听力', en: 'Listening' },
+    desc: { ko: 'TOPIK I 듣기 · 30문항 · 40분', zh: 'TOPIK I 听力 · 30题 · 40分钟', en: 'TOPIK I Listening · 30 questions · 40 min' },
+    units: { ko: '질문에 알맞은 대답 고르기\n이어지는 말 고르기\n장소·화제 고르기\n알맞은 그림 고르기\n세부 내용 파악\n중심 생각 고르기',
+      zh: '选择恰当的回答\n选择接下来的话\n选择地点·话题\n选择正确的图片\n把握细节内容\n选择中心思想',
+      en: 'Choosing the right answer\nChoosing what comes next\nPlace & topic\nChoosing the right picture\nDetails\nMain idea' } },
+  { id: 't1-read', exam: 'topik1', emoji: '📖', name: { ko: '읽기', zh: '阅读', en: 'Reading' },
+    desc: { ko: 'TOPIK I 읽기 · 40문항 · 60분', zh: 'TOPIK I 阅读 · 40题 · 60分钟', en: 'TOPIK I Reading · 40 questions · 60 min' },
+    units: { ko: '화제 고르기\n빈칸에 알맞은 말 고르기\n안내문·광고 이해\n세부 내용 일치\n문장 순서 배열\n중심 생각 고르기',
+      zh: '选择话题\n选择填空\n理解通知·广告\n细节内容是否一致\n句子排序\n选择中心思想',
+      en: 'Topic\nFill in the blank\nNotices & ads\nMatching details\nSentence order\nMain idea' } },
+  { id: 't1-vocab', exam: 'topik1', emoji: '🔤', name: { ko: '어휘·문법 (초급)', zh: '词汇·语法（初级）', en: 'Vocabulary & Grammar (Beginner)' },
+    desc: { ko: 'TOPIK I 필수 어휘와 기초 문법', zh: 'TOPIK I 必备词汇和基础语法', en: 'Essential TOPIK I vocabulary and basic grammar' },
+    units: { ko: '조사\n연결 어미\n시제·높임 표현\n주제별 기초 어휘',
+      zh: '助词\n连接词尾\n时态·敬语表达\n按主题分类的基础词汇',
+      en: 'Particles\nConnective endings\nTense & honorifics\nBasic vocabulary by topic' } },
+  { id: 't2-listen', exam: 'topik2', emoji: '🎧', name: { ko: '듣기', zh: '听力', en: 'Listening' },
+    desc: { ko: 'TOPIK II 듣기 · 50문항 · 60분', zh: 'TOPIK II 听力 · 50题 · 60分钟', en: 'TOPIK II Listening · 50 questions · 60 min' },
+    units: { ko: '그림·도표 고르기\n이어질 행동 고르기\n세부 내용 일치\n중심 생각·화자의 의도\n강연·뉴스·다큐멘터리',
+      zh: '选择图片·图表\n选择接下来的行动\n细节内容是否一致\n中心思想·说话人的意图\n讲座·新闻·纪录片',
+      en: 'Pictures & charts\nNext action\nMatching details\nMain idea & speaker’s intent\nLectures, news & documentaries' } },
+  { id: 't2-write', exam: 'topik2', emoji: '✍️', name: { ko: '쓰기', zh: '写作', en: 'Writing' },
+    desc: { ko: 'TOPIK II 쓰기 · 4문항 · 50분', zh: 'TOPIK II 写作 · 4题 · 50分钟', en: 'TOPIK II Writing · 4 questions · 50 min' },
+    units: { ko: '51~52번 문장 완성\n53번 도표·그래프 설명 (200~300자)\n54번 주제 논술 (600~700자)\n원고지 쓰기·문어체 표현',
+      zh: '第51~52题 完成句子\n第53题 图表说明（200~300字）\n第54题 议论文（600~700字）\n稿纸写法·书面语表达',
+      en: 'Q51–52 Sentence completion\nQ53 Describing a chart (200–300 chars)\nQ54 Essay (600–700 chars)\nManuscript format & written style' } },
+  { id: 't2-read', exam: 'topik2', emoji: '📖', name: { ko: '읽기', zh: '阅读', en: 'Reading' },
+    desc: { ko: 'TOPIK II 읽기 · 50문항 · 70분', zh: 'TOPIK II 阅读 · 50题 · 70分钟', en: 'TOPIK II Reading · 50 questions · 70 min' },
+    units: { ko: '빈칸에 알맞은 문법\n비슷한 의미 고르기\n주제·화제 고르기\n순서 배열·문장 위치\n신문 기사 제목 이해\n세부 내용 일치\n장문 독해',
+      zh: '选择填空（语法）\n选择意思相近的表达\n选择主题·话题\n排序·句子位置\n理解新闻标题\n细节内容是否一致\n长篇阅读',
+      en: 'Grammar in the blank\nSimilar meaning\nTheme & topic\nOrder & sentence position\nNews headlines\nMatching details\nLong passages' } },
+  { id: 't2-vocab', exam: 'topik2', emoji: '🔤', name: { ko: '어휘·문법 (중·고급)', zh: '词汇·语法（中高级）', en: 'Vocabulary & Grammar (Intermediate–Advanced)' },
+    desc: { ko: 'TOPIK II 빈출 어휘와 중·고급 문법', zh: 'TOPIK II 高频词汇和中高级语法', en: 'Frequent TOPIK II vocabulary and intermediate–advanced grammar' },
+    units: { ko: '연결 표현\n종결 표현\n피동·사동\n간접 화법\n관용 표현·속담\n주제별 고급 어휘',
+      zh: '连接表达\n终结表达\n被动·使动\n间接引语\n惯用语·俗语\n按主题分类的高级词汇',
+      en: 'Connective expressions\nSentence endings\nPassive & causative\nIndirect speech\nIdioms & proverbs\nAdvanced vocabulary by topic' } },
+];
+/* 강의·자료 (메뉴편집 → 목록 관리 → TOPIK 강의·자료 에서 추가) */
+const topikStudyData = [];
+
+function topikPart(k) {
+  const d = TOPIK_PARTS.find(p => p[0] === k) || (k === 'links' ? TOPIK_LINK_PART : TOPIK_PARTS[0]);
+  return { key: d[0], title: t(d[1]), sub: t(d[2]), icon: d[3], type: d[4] };
+}
+function topikInstructor(k) {
+  const d = TOPIK_INSTRUCTORS[k];
+  return d ? { key: k, label: t(d.label), language: t(d.language), desc: t(d.desc) } : null;
+}
+const topikType = x => TOPIK_TYPES.find(y => y[0] === x) || TOPIK_TYPES[3];
+const topikCourses = () => (LISTS.topikCourses || []).filter(c => c && c.id && L(c.name));
+const topikCourse = id => topikCourses().find(c => c.id === id);
+const topikItems = () => (LISTS.topik || []).map((x, i) => Object.assign({ _i: i }, x)).filter(x => x && x.enabled !== false && L(x.title));
+const topikIsLink = x => (x.part || '') === 'links';
+const topikPartOf = x => x.part || 'notes';
+const topikUnitOf = x => Number(x.unit) || 0;
+function topikUnits(c) {
+  return String(L(c && c.units) || '').split('\n').map(s => s.trim()).filter(Boolean).map((title, i) => ({ n: i + 1, title }));
+}
+function topikCourseOpen(c) {
+  if (c.status === 'open') return true;
+  if (c.status === 'soon') return false;
+  return topikItems().some(x => x.course === c.id && !topikIsLink(x));
+}
+function topikCourseLabel(c) {
+  return c ? `${(TOPIK_EXAMS[c.exam] || { name: '' }).name} ${L(c.name)}`.trim() : '';
+}
+function topikItemPlace(x) {
+  const c = topikCourse(x.course);
+  const u = topikUnits(c)[topikUnitOf(x) - 1];
+  return [TOPIK_STATE.view === 'course' ? '' : topikCourseLabel(c), u ? u.title : ''].filter(Boolean).join(' · ') || t('영역 공통');
+}
+/* 유튜브 · 비메오 · 영상 파일 주소 해석 */
+function topikVideo(url) {
+  url = String(url || '').trim();
+  let m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/);
+  if (m) return { embed: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0`, thumb: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg` };
+  m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (m) return { embed: `https://player.vimeo.com/video/${m[1]}` };
+  if (/\.(mp4|webm|m4v|ogg)(\?|#|$)/i.test(url)) return { file: url };
+  return null;
+}
+function topikSort(a, b) {
+  return (!!b.pinned - !!a.pinned) || topikUnitOf(a) - topikUnitOf(b) || String(b.date || '').localeCompare(String(a.date || '')) || a._i - b._i;
+}
+const topikMatch = x => !TOPIK_STATE.q || [L(x.title), L(x.desc), L(x.meta), topikItemPlace(x)].join(' ').toLowerCase().includes(TOPIK_STATE.q);
+
+function topikCardHtml(x) {
+  const p = topikPart(topikPartOf(x));
+  const [type, , tIcon, tAct] = topikType(x.type || p.type);
+  const v = type === 'video' ? topikVideo(x.url) : null;
+  const img = x.thumb || (v && v.thumb) || '';
+  const ins = topikInstructor(x.instructor);
+  return `<div class="st-card" data-topik-item="${x._i}" tabindex="0" role="button">`
+    + `<div class="st-thumb p-${p.key}${img ? ' has-img' : ''}"${img ? ` style="background-image:url('${cssUrl(img)}')"` : ''}><span class="st-type">${esc(p.title)}</span>${x.pinned ? `<span class="st-pin">${esc(t('추천'))}</span>` : ''}${ins ? `<span class="st-ins">${esc(ins.label)}</span>` : ''}<i class="fas ${tIcon}"></i></div>`
+    + `<div class="st-body"><div class="st-cat">${esc(topikItemPlace(x))}</div><div class="st-title">${esc(L(x.title))}</div>`
+    + `${L(x.desc) ? `<div class="st-desc">${esc(L(x.desc))}</div>` : ''}${L(x.meta) || x.date ? `<div class="st-meta">${esc([L(x.meta), x.date].filter(Boolean).join(' · '))}</div>` : ''}</div>`
+    + `<div class="st-foot">${esc(t(tAct))} <i class="fas fa-arrow-right"></i></div></div>`;
+}
+function topikPartsHtml(items) {
+  return TOPIK_PARTS.map(([k]) => {
+    const p = topikPart(k), n = items.filter(x => topikPartOf(x) === k).length;
+    return `<div class="study-part" data-topik-part="${k}" tabindex="0" role="button"><i class="${p.icon}"></i>`
+      + `<span class="study-part-n${n ? '' : ' zero'}">${n}</span><div class="study-part-title">${esc(p.title)}</div><div class="study-part-sub">${esc(p.sub)}</div></div>`;
+  }).join('');
+}
+const topikLinkHtml = x => `<span class="study-link" data-topik-item="${x._i}" title="${esc(L(x.desc))}">${esc(L(x.title))} <i class="fas fa-arrow-right" style="font-size:10px;"></i></span>`;
+
+/* ---------- 화면 그리기 ---------- */
+function renderTopikPage() {
+  const st = TOPIK_STATE;
+  if (st.view === 'course' && !topikCourse(st.course)) st.view = 'home';
+  const course = st.view === 'course';
+  document.getElementById('topikLanding').style.display = course ? 'none' : '';
+  document.getElementById('topikCourse').style.display = course ? '' : 'none';
+  const c = course ? topikCourse(st.course) : null;
+  document.getElementById('topikCrumbs').innerHTML = c ? `<span class="bc-sep">›</span><span class="bc-cur">${esc(topikCourseLabel(c))}</span>` : '';
+  if (course) renderTopikCourse(); else renderTopikLanding();
+  aiSyncFab();
+}
+function renderTopikLanding() {
+  const st = TOPIK_STATE, items = topikItems();
+  document.getElementById('topikInstructors').innerHTML = ['a', 'b'].map(k => {
+    const i = topikInstructor(k);
+    return `<div><b>${esc(i.language)}</b><strong>${esc(i.label)}</strong><span>${esc(i.desc)}</span></div>`;
+  }).join('');
+  document.getElementById('topikParts').innerHTML = topikPartsHtml(items.filter(x => !topikIsLink(x)));
+  document.getElementById('topikExamTabs').innerHTML = Object.entries(TOPIK_EXAMS).map(([k, e]) =>
+    `<button class="lc-exam-tab${st.exam === k ? ' on' : ''}" data-topik-exam="${k}">${e.name}</button>`).join('');
+  document.getElementById('topikExamBlurb').textContent = t((TOPIK_EXAMS[st.exam] || {}).blurb || '');
+  document.querySelectorAll('#topikOverlay .study-info').forEach(el => el.classList.toggle('on', el.dataset.exam === st.exam));
+  const list = topikCourses().filter(c => c.exam === st.exam);
+  document.getElementById('topikCourseGrid').innerHTML = list.map(c => {
+    const open = topikCourseOpen(c);
+    const n = items.filter(x => x.course === c.id && !topikIsLink(x)).length;
+    const facts = String(L(c.desc) || '').split(' · ').slice(1).join(' · ');     // 'TOPIK II 쓰기 · 4문항 · 50분' → '4문항 · 50분'
+    const sub = open ? t('지금 볼 수 있어요') + (n ? ` · ${t('자료')} ${n}` : '') : (facts ? facts + ' · ' : '') + t('준비 중');
+    return `<div class="lc-course${open ? ' open' : ''}" data-topik-course="${esc(c.id)}" tabindex="0" role="button"><span class="lc-course-emoji">${esc(c.emoji || '📘')}</span><span><span class="lc-course-name">${esc(L(c.name))}</span><span class="lc-course-sub">${esc(sub)}</span></span><i class="fas fa-arrow-right"></i></div>`;
+  }).join('') || `<div class="study-empty">${esc(t('등록된 영역이 없습니다.'))}</div>`;
+  aiPreviewTyping();
+}
+function renderTopikCourse() {
+  const st = TOPIK_STATE, c = topikCourse(st.course);
+  document.getElementById('topikCTitle').innerHTML = `<span>${esc(c.emoji || '📘')}</span>${esc(topikCourseLabel(c))}`;
+  document.getElementById('topikCDesc').textContent = L(c.desc) || t((TOPIK_EXAMS[c.exam] || {}).blurb || '');
+  const items = topikItems().filter(x => x.course === c.id && !topikIsLink(x));
+  document.getElementById('topikTabs').innerHTML = TOPIK_PARTS.map(([k]) => {
+    const p = topikPart(k);
+    return `<button class="lc-tab${st.part === k ? ' on' : ''}" data-topik-tab="${k}"><i class="${p.icon}"></i>${esc(p.title)}<small>${items.filter(x => topikPartOf(x) === k).length}</small></button>`;
+  }).join('');
+  // 왼쪽 : 유형
+  const inPart = items.filter(x => topikPartOf(x) === st.part);
+  const units = topikUnits(c);
+  const n = u => inPart.filter(x => topikUnitOf(x) === u).length;
+  let side = `<div class="lc-units-h">${esc(t('유형'))}</div><div class="lc-unit${st.unit === null ? ' on' : ''}" data-topik-unit=""><span class="lc-unit-no"><i class="fas fa-th-large" style="font-size:10px;"></i></span>${esc(t('전체 유형'))}<span class="study-n">${inPart.length}</span></div>`;
+  if (!units.length || items.some(x => topikUnitOf(x) === 0))
+    side += `<div class="lc-unit${st.unit === 0 ? ' on' : ''}" data-topik-unit="0"><span class="lc-unit-no">·</span>${esc(t('영역 공통'))}<span class="study-n">${n(0)}</span></div>`;
+  units.forEach(u => {
+    side += `<div class="lc-unit${st.unit === u.n ? ' on' : ''}" data-topik-unit="${u.n}"><span class="lc-unit-no">${u.n}</span><span>${esc(u.title)}</span><span class="study-n">${n(u.n)}</span></div>`;
+  });
+  const links = topikItems().filter(x => x.course === c.id && topikIsLink(x)).sort(topikSort);
+  if (links.length) side += `<div class="lc-side-links"><div class="lc-units-h">${esc(t('추천 사이트 · 도구'))}</div>${links.map(topikLinkHtml).join('')}</div>`;
+  document.getElementById('topikUnits').innerHTML = side;
+  renderTopikList();
+}
+function renderTopikList() {
+  const st = TOPIK_STATE, c = topikCourse(st.course);
+  if (!c) return;
+  const p = topikPart(st.part);
+  let list = topikItems().filter(x => x.course === c.id && topikPartOf(x) === st.part && !topikIsLink(x)
+    && (st.unit === null || topikUnitOf(x) === st.unit));
+  // 강의 : 두 강사 바꿔 듣기
+  const insKeys = st.part === 'lecture' ? ['a', 'b'].filter(k => list.some(x => x.instructor === k)) : [];
+  if (!insKeys.includes(st.ins)) st.ins = '';
+  document.getElementById('topikFilters').innerHTML = insKeys.length
+    ? [['', t('모든 강의')]].concat(insKeys.map(k => [k, topikInstructor(k).label + ' · ' + topikInstructor(k).language])).map(([k, l]) =>
+        `<button class="lc-chip${st.ins === k ? ' on' : ''}" data-topik-ins="${k}">${esc(l)}<small>${k ? list.filter(x => x.instructor === k).length : list.length}</small></button>`).join('') : '';
+  list = list.filter(x => (!st.ins || x.instructor === st.ins) && topikMatch(x)).sort(topikSort);
+  const u = st.unit ? topikUnits(c)[st.unit - 1] : null;
+  const where = st.unit === null ? t('전체 유형') : st.unit === 0 ? t('영역 공통') : `${st.unit}. ${u ? u.title : ''}`;
+  document.getElementById('topikListHead').innerHTML = `${esc(p.title)} <small>${esc(p.sub)} · ${esc(where)} · ${list.length}</small>`;
+  document.getElementById('topikGrid').innerHTML = list.length ? list.map(topikCardHtml).join('')
+    : `<div class="study-empty"><i class="${p.icon}"></i>${st.q ? esc(t('검색 결과가 없습니다.')) : `<b>${esc(p.title)}</b> · ${esc(p.sub)}<br>${esc(t('아직 올라온 자료가 없습니다. 곧 업데이트됩니다.'))}`}</div>`;
+}
+
+/* ---------- 이동 ---------- */
+/* openTopik('') 첫 화면 · openTopik('topik1') 영역 찾기 탭 · openTopik('t2-write') 영역 화면 */
+function openTopik(target) {
+  target = String(target || '');
+  if (topikCourse(target)) { topikOpenCourse(target, 'notes'); return; }
+  TOPIK_STATE.view = 'home';
+  if (TOPIK_EXAMS[target]) TOPIK_STATE.exam = target;
+  openPage('topikOverlay');
+  if (TOPIK_EXAMS[target]) setTimeout(() => document.getElementById('topikSubjects').scrollIntoView({ behavior: 'smooth' }), 50);
+}
+function topikOpenCourse(id, part) {
+  Object.assign(TOPIK_STATE, { view: 'course', course: id, part: part || 'notes', unit: null, ins: '', q: '' });
+  const c = topikCourse(id);
+  if (c) TOPIK_STATE.exam = c.exam;
+  const s = document.getElementById('topikSearch'); if (s) s.value = '';
+  openPage('topikOverlay');
+}
+/* 다섯 가지 구성 카드 : 그 구성의 자료가 있는 첫 영역으로 (없으면 현재 시험의 첫 영역) */
+function topikOpenPart(part) {
+  const items = topikItems(), all = topikCourses();
+  const c = all.find(x => items.some(i => i.course === x.id && topikPartOf(i) === part && !topikIsLink(i)))
+    || all.find(x => x.exam === TOPIK_STATE.exam) || all[0];
+  if (c) topikOpenCourse(c.id, part); else openTopik('');
+}
+
+/* ---------- 강의·글 보기 ---------- */
+function topikItemText(x) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = String(L(x.html) || '').replace(/<\/(h\d|p|li|tr|div|table)>|<br\s*\/?>/gi, '$&\n');
+  const body = tmp.textContent.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+  return [L(x.desc), body].filter(Boolean).join('\n').slice(0, 7000);
+}
+function openTopikItem(i) {
+  const x = (LISTS.topik || [])[i];
+  if (!x) return;
+  const type = topikType(x.type || topikPart(topikPartOf(x)).type)[0];
+  const url = String(x.url || '').trim();
+  if (type === 'file' || type === 'link') {
+    if (url) window.open(mediaUrl(safeUrl(url)), '_blank', 'noopener');
+    return;
+  }
+  const v = type === 'video' ? topikVideo(url) : null;
+  if (type === 'video' && !v) { if (url) window.open(mediaUrl(safeUrl(url)), '_blank', 'noopener'); return; }
+  const ins = topikInstructor(x.instructor);
+  document.getElementById('svCat').textContent = [topikItemPlace(Object.assign({ _i: i }, x)), topikPart(topikPartOf(x)).title, ins && ins.label, L(x.meta)].filter(Boolean).join(' · ');
+  document.getElementById('svTitle').textContent = L(x.title);
+  document.getElementById('svMedia').innerHTML = !v ? ''
+    : v.embed ? `<iframe src="${esc(v.embed)}" title="${esc(L(x.title))}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+    : `<video src="${esc(mediaUrl(safeUrl(v.file)))}" controls preload="metadata"></video>`;
+  document.getElementById('svDesc').textContent = L(x.desc);
+  document.getElementById('svBody').innerHTML = L(x.html);      // 관리자가 메뉴편집에서 쓴 본문 HTML
+  document.getElementById('svActions').innerHTML = `<button class="study-btn solid" data-ai-item="${i}"><i class="fas fa-robot"></i> ${esc(t('이 자료로 AI 튜터에게 질문하기'))}</button>`
+    + (v && v.embed && url ? `<a class="study-btn" href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${esc(t('원래 사이트에서 보기 ↗'))}</a>` : '');
+  document.getElementById('topikViewer').classList.add('open');
+}
+function closeTopikItem() {
+  const el = document.getElementById('topikViewer');
+  if (!el.classList.contains('open')) return false;
+  el.classList.remove('open');
+  document.getElementById('svMedia').innerHTML = '';     // 영상 재생 멈춤
+  return true;
+}
+
+/* ---------- AI 튜터 : /api/ai (Vercel 서버리스 함수, 키는 서버 환경변수에만) ---------- */
+function aiCube(v, w, h, d, front = '', top = '') {
+  const face = (cls, fw, fh, transform, children = '') => `<span class="aibot-f ${cls}" style="width:${fw}px;height:${fh}px;left:${(w - fw) / 2}px;top:${(h - fh) / 2}px;transform:${transform}">${children}</span>`;
+  return `<span class="aibot-cube aibot-${v}" style="width:${w}px;height:${h}px;left:${-w / 2}px;top:${-h / 2}px">`
+    + face('aibot-ft', w, h, `translateZ(${d / 2}px)`, front)
+    + face('aibot-bk', w, h, `rotateY(180deg) translateZ(${d / 2}px)`)
+    + face('aibot-rt', d, h, `rotateY(90deg) translateZ(${w / 2}px)`)
+    + face('aibot-lf', d, h, `rotateY(-90deg) translateZ(${w / 2}px)`)
+    + face('aibot-tp', w, d, `rotateX(90deg) translateZ(${h / 2}px)`, top)
+    + face('aibot-bt', w, d, `rotateX(-90deg) translateZ(${h / 2}px)`) + '</span>';
+}
+function aiPart(at, body, rot = '', anim = '', origin = '') {
+  return `<span class="aibot-part" style="transform:translate3d(${at[0]}px,${at[1]}px,${at[2]}px) ${rot}"><span class="aibot-anim ${anim}"${origin ? ` style="transform-origin:${origin}"` : ''}>${body}</span></span>`;
+}
+function aiArm(from, to, anim = '') {
+  const dx = to[0] - from[0], dy = to[1] - from[1], dz = to[2] - from[2];
+  const len = Math.hypot(dx, dy, dz), yaw = Math.atan2(dx, dz) * 180 / Math.PI;
+  const pitch = Math.atan2(-dy, Math.hypot(dx, dz)) * 180 / Math.PI;
+  const mid = from.map((v, i) => (v + to[i]) / 2);
+  return aiPart(mid, aiCube('gray', 8, 8, len), `rotateY(${yaw}deg) rotateX(${pitch}deg)`, anim, `50% 50% ${-len / 2}px`);
+}
+function aiRobotHtml(size = 62, still = false) {
+  const face = '<span class="aibot-screen"><span class="aibot-eye"></span><span class="aibot-eye"></span></span>';
+  const keys = `<span class="aibot-keys">${'<i></i>'.repeat(18)}</span>`;
+  const brand = '<span class="aibot-brand" translate="no">AllMyExam</span>';
+  const laptop = [0, 10, 28], keyY = laptop[1] - 1.5;
+  const leftHand = [-9, keyY - 4, laptop[2] - 3], rightHand = [9, keyY - 4, laptop[2] - 3];
+  return `<span class="aibot${still ? ' aibot-still' : ''}" style="width:${size}px;height:${size}px" aria-hidden="true"><span class="aibot-scene" style="--aibot-scale:${size / 112}">`
+    + aiPart([-8, 24, 1], aiCube('gray', 15, 12, 16))
+    + aiPart([8, 24, 1], aiCube('gray', 15, 12, 16))
+    + aiPart([0, 3, 0], aiCube('gray', 36, 30, 26))
+    + aiPart([0, -15, 0], aiCube('dark', 14, 6, 14))
+    + aiPart([0, -38, 0], `<span class="aibot-look">${aiCube('gray', 54, 42, 44, face)}</span>`, '', 'aibot-head')
+    + aiArm([-22, -8, 2], [-22, 4, 6]) + aiArm([22, -8, 2], [22, 4, 6])
+    + aiPart(laptop, aiCube('laptop', 42, 3, 26, '', keys))
+    + aiPart([0, keyY - 14, laptop[2] + 11.5], aiCube('laptop', 42, 28, 3, brand), '', 'aibot-lid', '0 14px')
+    + aiArm([-22, 4, 6], leftHand, 'aibot-armL') + aiArm([22, 4, 6], rightHand, 'aibot-armR')
+    + aiPart(leftHand, aiCube('hand', 11, 7, 11), '', 'aibot-handL')
+    + aiPart(rightHand, aiCube('hand', 11, 7, 11), '', 'aibot-handR')
+    + '</span></span>';
+}
+function aiInitRobots() {
+  document.querySelectorAll('[data-ai-robot]').forEach(el => { el.innerHTML = aiRobotHtml(+el.dataset.aiRobot || 62); });
+}
+/* 마우스를 올리면 로봇이 고개를 돌려 봄 */
+let aiLook = null, aiLookTimer = 0;
+function aiResetLook() {
+  clearTimeout(aiLookTimer);
+  if (aiLook) { aiLook.style.removeProperty('--aibot-yaw'); aiLook.style.removeProperty('--aibot-pitch'); }
+  aiLook = null;
+}
+document.addEventListener('pointermove', e => {
+  if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches || !e.target.closest) return;
+  const el = e.target.closest('.aibot:not(.aibot-still)');
+  if (!el) return;
+  if (aiLook && aiLook !== el) aiResetLook();
+  aiLook = el;
+  const r = el.getBoundingClientRect();
+  const nx = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1));
+  const ny = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
+  el.style.setProperty('--aibot-yaw', `${-15 + nx * 45}deg`);
+  el.style.setProperty('--aibot-pitch', `${8 - ny * 22}deg`);
+  clearTimeout(aiLookTimer);
+  aiLookTimer = setTimeout(aiResetLook, 1200);
+});
+document.addEventListener('pointerout', e => {
+  if (!e.target.closest) return;
+  const el = e.target.closest('.aibot');
+  if (el && el === aiLook && !el.contains(e.relatedTarget)) aiResetLook();
+});
+/* TOPIK 첫 화면 말풍선 : 언어마다 한 번 타자 치듯 보여 줌 */
+const AI_PREVIEW = '‘-(으)ㄴ/는 데다가’는 앞의 내용에 뒤의 내용을 더할 때 써요. 예: 이 식당은 값이 싼 데다가 맛도 좋아요.';
+let aiPreviewTimer = 0;
+function aiPreviewTyping() {
+  const el = document.getElementById('topikAiBubble');
+  const text = t(AI_PREVIEW);
+  if (!el || el.dataset.text === text || !document.getElementById('topikOverlay').classList.contains('open')) return;
+  el.dataset.text = text;
+  clearInterval(aiPreviewTimer);
+  el.innerHTML = [...text].map(ch => `<span class="ai-char">${esc(ch)}</span>`).join('');
+  const chars = [...el.querySelectorAll('.ai-char')];
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { chars.forEach(ch => ch.classList.add('on')); return; }
+  let i = 0;
+  aiPreviewTimer = setInterval(() => {
+    if (chars[i]) chars[i].classList.add('on');
+    if (++i >= chars.length) clearInterval(aiPreviewTimer);
+  }, 38);
+}
+/* 떠 있는 로봇 버튼 : 끌어서 옮기기 (위치는 이 브라우저에 저장) */
+function aiReadPos() {
+  try {
+    const p = JSON.parse(localStorage.getItem('topikAiFabPos') || 'null');
+    if (p && Number.isFinite(p.right) && Number.isFinite(p.bottom)) return p;
+  } catch (e) { /* 저장소를 사용할 수 없으면 기본 위치 */ }
+  return null;
+}
+function aiApplyFabPos(p) {
+  const fab = document.getElementById('aiFab'), r = fab.getBoundingClientRect();
+  const w = r.width || 62, h = r.height || 62;
+  AI.fabPos = {
+    right: Math.round(Math.max(4, Math.min(p.right, window.innerWidth - w - 4))),
+    bottom: Math.round(Math.max(4, Math.min(p.bottom, window.innerHeight - h - 4))),
+  };
+  fab.style.right = AI.fabPos.right + 'px';
+  fab.style.bottom = AI.fabPos.bottom + 'px';
+}
+function aiInitFab() {
+  const fab = document.getElementById('aiFab'), saved = aiReadPos();
+  if (saved) aiApplyFabPos(saved);
+  fab.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    const r = fab.getBoundingClientRect();
+    AI.fabMoved = false;
+    AI.fabDrag = { x: e.clientX, y: e.clientY, right: window.innerWidth - r.right, bottom: window.innerHeight - r.bottom, moved: false };
+    fab.setPointerCapture && fab.setPointerCapture(e.pointerId);
+  });
+  fab.addEventListener('pointermove', e => {
+    const d = AI.fabDrag;
+    if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.moved && Math.hypot(dx, dy) < 5) return;
+    d.moved = AI.fabMoved = true;
+    fab.classList.add('dragging');
+    aiApplyFabPos({ right: d.right - dx, bottom: d.bottom - dy });
+  });
+  const end = () => {
+    if (!AI.fabDrag) return;
+    AI.fabDrag = null;
+    fab.classList.remove('dragging');
+    if (AI.fabMoved && AI.fabPos) {
+      try { localStorage.setItem('topikAiFabPos', JSON.stringify(AI.fabPos)); } catch (e) { /* 현재 위치는 유지 */ }
+    }
+  };
+  fab.addEventListener('pointerup', end);
+  fab.addEventListener('pointercancel', end);
+  fab.addEventListener('click', e => {
+    if (!AI.fabMoved) return;
+    e.preventDefault();
+    e.stopPropagation();
+    AI.fabMoved = false;
+  }, true);
+  window.addEventListener('resize', () => { if (AI.fabPos) aiApplyFabPos(AI.fabPos); });
+}
+/* 튜터 창 : 오른쪽·왼쪽 고정 또는 떠 있기 */
+function aiApplyDock() {
+  const panel = document.getElementById('aiPanel'), floating = AI.dock === 'floating';
+  panel.classList.toggle('left', AI.dock === 'left');
+  panel.classList.toggle('floating', floating);
+  document.getElementById('aiOverlay').classList.toggle('show', panel.classList.contains('open') && !floating);
+  ['left', 'top', 'right', 'bottom', 'width', 'height'].forEach(k => panel.style.removeProperty(k));
+  if (floating && AI.float) {
+    panel.style.left = AI.float.x + 'px';
+    panel.style.top = AI.float.y + 'px';
+    panel.style.width = AI.float.w + 'px';
+    panel.style.height = AI.float.h + 'px';
+  }
+  document.querySelectorAll('[data-ai-dock]').forEach(btn => btn.classList.toggle('on', btn.dataset.aiDock === AI.dock));
+  document.getElementById('aiClose').innerHTML = floating ? `<i class="fas fa-times"></i> ${esc(t('닫기'))}` : `<i class="fas fa-chevron-left"></i> ${esc(t('돌아가기'))}`;
+}
+function aiSetDock(mode) {
+  if (!['left', 'right', 'floating'].includes(mode)) return;
+  AI.dock = mode;
+  if (mode === 'floating' && !AI.float) {
+    const w = Math.min(460, window.innerWidth - 40), h = Math.min(620, window.innerHeight - 80);
+    AI.float = { x: Math.max(12, (window.innerWidth - w) / 2), y: Math.max(12, (window.innerHeight - h) / 2), w, h };
+  }
+  try { localStorage.setItem('topikAiDockMode', mode); } catch (e) { /* 설정을 저장하지 못해도 현재 화면에 적용 */ }
+  aiApplyDock();
+}
+function aiInitPanel() {
+  try {
+    const mode = localStorage.getItem('topikAiDockMode');
+    if (['left', 'right', 'floating'].includes(mode)) AI.dock = mode;     // 창을 열 때 aiApplyDock 으로 적용
+  } catch (e) { /* 기본 오른쪽 고정 */ }
+  if (AI.dock === 'floating') {
+    const w = Math.min(460, window.innerWidth - 40), h = Math.min(620, window.innerHeight - 80);
+    AI.float = { x: Math.max(12, (window.innerWidth - w) / 2), y: Math.max(12, (window.innerHeight - h) / 2), w, h };
+  }
+  document.getElementById('aiPanelHead').addEventListener('pointerdown', e => {
+    if (AI.dock !== 'floating' || e.target.closest('button')) return;
+    const start = { x: e.clientX, y: e.clientY, px: AI.float.x, py: AI.float.y };
+    const move = ev => {
+      AI.float.x = Math.max(0, Math.min(window.innerWidth - 120, start.px + ev.clientX - start.x));
+      AI.float.y = Math.max(0, Math.min(window.innerHeight - 60, start.py + ev.clientY - start.y));
+      const panel = document.getElementById('aiPanel');
+      panel.style.left = AI.float.x + 'px';
+      panel.style.top = AI.float.y + 'px';
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  });
+  document.getElementById('aiResize').addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    const start = { x: e.clientX, w: AI.float.w };
+    const move = ev => {
+      AI.float.w = Math.max(320, Math.min(window.innerWidth - 40, start.w + start.x - ev.clientX));
+      document.getElementById('aiPanel').style.width = AI.float.w + 'px';
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  });
+}
+const AI = { msgs: [], ctx: null, busy: false, dock: 'right', float: null, fabPos: null, fabDrag: null, fabMoved: false };
+// 로봇 버튼·튜터 창·자료 창을 페이지 영역 밖(body)으로 옮겨 모든 화면 위에 뜨게 함
+['aiFab', 'aiOverlay', 'aiPanel', 'topikViewer'].forEach(id => document.body.appendChild(document.getElementById(id)));
+/* 떠 있는 로봇 : TOPIK 첫 화면(로봇 미리보기가 이미 있음)과 튜터 창이 열려 있을 때만 숨김 */
+function aiSyncFab() {
+  const topikHome = document.getElementById('topikOverlay').classList.contains('open') && TOPIK_STATE.view !== 'course';
+  const show = !document.getElementById('aiPanel').classList.contains('open') && !topikHome;
+  document.getElementById('aiFab').style.display = show ? '' : 'none';
+}
+aiInitRobots();
+aiInitFab();
+aiInitPanel();
+const AI_ERRORS = {
+  not_configured: 'AI 튜터가 아직 준비 중입니다. 곧 열릴 예정이에요.',
+  rate_limit: '질문이 너무 많습니다. 잠시 후 다시 물어봐 주세요.',
+  network: 'AI 튜터와 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.',
+  default: 'AI 튜터가 지금 답하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+};
+function aiFormat(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
+}
+function setAiContext(ctx) {
+  AI.ctx = ctx && ctx.text ? ctx : null;
+  document.getElementById('aiCtx').style.display = AI.ctx ? '' : 'none';
+  document.getElementById('aiCtxText').textContent = AI.ctx ? AI.ctx.title : '';
+  renderAiMsgs();
+}
+function openAiTutor(ctx) {
+  if (ctx !== undefined) setAiContext(ctx);
+  document.getElementById('aiPanel').classList.add('open');
+  document.getElementById('aiFab').style.display = 'none';
+  aiApplyDock();
+  renderAiMsgs();
+  setTimeout(() => document.getElementById('aiInput').focus(), 50);
+}
+function closeAiTutor() {
+  const panel = document.getElementById('aiPanel');
+  const wasOpen = panel.classList.contains('open');
+  panel.classList.remove('open');
+  document.getElementById('aiOverlay').classList.remove('show');
+  aiSyncFab();
+  return wasOpen;
+}
+function renderAiMsgs() {
+  const box = document.getElementById('aiMsgs');
+  const hello = AI.msgs.length ? '' : `<div class="ai-welcome"><h3>${esc(t('안녕하세요!'))}<br>${esc(t('TOPIK 학습 도우미예요.'))}</h3><p>${AI.ctx ? `<b>${esc(AI.ctx.title)}</b> ${esc(t('자료를 같이 볼게요.'))}<br>` : ''}${esc(t('문법·어휘 설명, 쓰기 첨삭, 문제 풀이까지 무엇이든 편하게 물어보세요.'))}</p></div>`;
+  box.innerHTML = hello + AI.msgs.map(m => {
+    const bubble = `<div class="ai-msg ${m.role}${m.error ? ' error' : ''}">${m.content ? aiFormat(m.content) : '<span class="ai-typing"><i></i><i></i><i></i></span>'}</div>`;
+    const avatar = m.role === 'user' ? '<span class="ai-user-avatar"><i class="fas fa-user"></i></span>' : `<span class="aibot-avatar">${aiRobotHtml(32, true)}</span>`;
+    return `<div class="ai-line ${m.role}">${avatar}${bubble}</div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+  const quick = AI.msgs.length ? [] : AI.ctx ? ['이 자료를 쉽게 설명해 줘', '핵심만 세 줄로 정리해 줘', '이 내용으로 연습 문제 하나 내 줘']
+    : ['TOPIK 4급을 받으려면 어떻게 공부해?', '쓰기 54번 글은 어떻게 구성해?', '‘-는 바람에’와 ‘-는 탓에’의 차이'];
+  document.getElementById('aiQuick').innerHTML = quick.map(q => `<button type="button" data-ai-quick="${esc(t(q))}">${esc(t(q))}</button>`).join('');
+  document.getElementById('aiSend').disabled = AI.busy;
+  document.getElementById('aiInput').disabled = AI.busy;
+}
+function aiSubmit(e) {
+  if (e) e.preventDefault();
+  const el = document.getElementById('aiInput');
+  const text = el.value.trim();
+  if (!text || AI.busy) return;
+  el.value = '';
+  aiAsk(text);
+}
+async function aiAsk(text) {
+  if (AI.busy) return;
+  AI.msgs.push({ role: 'user', content: text });
+  const reply = { role: 'assistant', content: '' };
+  AI.msgs.push(reply);
+  AI.busy = true; renderAiMsgs();
+  try {
+    const res = await fetch('/api/ai', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: AI.msgs.filter(m => m !== reply && !m.error && m.content), context: AI.ctx ? `${AI.ctx.title}\n${AI.ctx.text}` : '', lang: currentLang }),
+    });
+    if (!res.ok) {
+      let code = '';
+      try { code = (await res.json()).code; } catch (err) { /* 본문 없음 */ }
+      reply.error = true; reply.content = t(AI_ERRORS[code] || AI_ERRORS.default);
+    } else {
+      const reader = res.body.getReader(), dec = new TextDecoder();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        reply.content += dec.decode(value, { stream: true });
+        renderAiMsgs();
+      }
+      if (!reply.content) { reply.error = true; reply.content = t(AI_ERRORS.default); }
+    }
+  } catch (err) {
+    reply.error = true; reply.content = t(AI_ERRORS.network);
+  }
+  AI.busy = false; renderAiMsgs();
+}
+function topikAiCourseContext() {
+  const st = TOPIK_STATE, c = topikCourse(st.course);
+  if (!c) return null;
+  const u = st.unit ? topikUnits(c)[st.unit - 1] : null;
+  const title = [topikCourseLabel(c), u ? u.title : ''].filter(Boolean).join(' · ');
+  return { title, text: `영역: ${topikCourseLabel(c)}\n설명: ${L(c.desc) || ''}${u ? `\n유형: ${u.title}` : ''}` };
+}
+/* 언어를 바꾸면 TOPIK 화면·튜터 창 글자도 다시 그림 (setLang → renderSiteLists 에서 부름) */
+function renderTopikLang() {
+  if (document.getElementById('topikOverlay').classList.contains('open')) renderTopikPage();
+  aiApplyDock();
+  renderAiMsgs();
+}
+
+/* ---------- 클릭 ---------- */
+document.addEventListener('click', e => {
+  const ai = e.target.closest('[data-ai-open], [data-ai-item], [data-ai-quick], [data-ai-dock]');
+  if (ai) {
+    if (ai.dataset.aiDock) { aiSetDock(ai.dataset.aiDock); return; }
+    if (ai.dataset.aiQuick) { const input = document.getElementById('aiInput'); input.value = ai.dataset.aiQuick; input.focus(); return; }
+    if (ai.dataset.aiItem !== undefined) { const x = (LISTS.topik || [])[+ai.dataset.aiItem]; closeTopikItem(); openAiTutor(x ? { title: L(x.title), text: topikItemText(x) } : null); return; }
+    openAiTutor(ai.dataset.aiOpen === 'course' ? topikAiCourseContext() : undefined);
+    return;
+  }
+  const card = e.target.closest('[data-topik-item]');
+  if (card) { openTopikItem(+card.dataset.topikItem); return; }
+  const part = e.target.closest('[data-topik-part]');
+  if (part) { topikOpenPart(part.dataset.topikPart); return; }
+  const course = e.target.closest('[data-topik-course]');
+  if (course) { topikOpenCourse(course.dataset.topikCourse, 'notes'); return; }
+  const ex = e.target.closest('[data-topik-exam]');
+  if (ex) { TOPIK_STATE.exam = ex.dataset.topikExam; renderTopikLanding(); return; }
+  const tab = e.target.closest('[data-topik-tab]');
+  if (tab) { Object.assign(TOPIK_STATE, { part: tab.dataset.topikTab, ins: '' }); renderTopikCourse(); return; }
+  const un = e.target.closest('[data-topik-unit]');
+  if (un) { TOPIK_STATE.unit = un.dataset.topikUnit === '' ? null : +un.dataset.topikUnit; renderTopikCourse(); return; }
+  const ins = e.target.closest('[data-topik-ins]');
+  if (ins) { TOPIK_STATE.ins = ins.dataset.topikIns; renderTopikList(); }
+});
+/* ESC : 열린 자료 창·튜터 창만 닫고 홈으로 가지 않음 */
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const closed = closeTopikItem() | closeAiTutor();
+    if (closed) e.stopImmediatePropagation();
+    return;
+  }
+  if (e.key === 'Enter' && e.target.matches) {
+    if (e.target.matches('.st-card[data-topik-item]')) openTopikItem(+e.target.dataset.topikItem);
+    else if (e.target.matches('[data-topik-part]')) topikOpenPart(e.target.dataset.topikPart);
+    else if (e.target.matches('[data-topik-course]')) topikOpenCourse(e.target.dataset.topikCourse, 'notes');
+  }
+}, true);
+</script>
+
 <!-- ===== 대학별 입학요건 페이지 ===== -->
 <style>
 .univ-grade-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
@@ -4254,6 +5271,7 @@ function closeDocsGuide() {
           <a href="#" onclick="closeMenu(); openGuideModal(); return false;">국적·가족관계 확인</a>
           <a href="#" onclick="closeMenu(); openDocsGuide(); return false;">학력인정 기준</a>
           <a href="#" onclick="closeMenu(); openPage('univGradeOverlay'); return false;">어학 기준(TOPIK)</a>
+          <a href="#" onclick="closeMenu(); openTopik(''); return false;">TOPIK 준비·강의</a>
           <a href="#" class="full-width" onclick="closeMenu(); openGuideModal(); return false;">자격요건 상세안내</a>
         </div>
       </div>
@@ -4526,7 +5544,7 @@ const resourceData = [
 ];
 
 /* 관리 화면(메뉴편집)에서 수정하면 content.json 의 lists 값이 이 기본값 대신 쓰입니다 */
-const DEFAULT_LISTS = { notices: noticeData, news: newsData, resources: resourceData, adm: admData, univ: univData, dept: deptData };
+const DEFAULT_LISTS = { notices: noticeData, news: newsData, resources: resourceData, adm: admData, univ: univData, dept: deptData, topikCourses: topikCourseData, topik: topikStudyData };
 const LISTS = { ...DEFAULT_LISTS };
 
 /* ====== 목록 렌더링 공통 ====== */
@@ -4733,6 +5751,7 @@ function renderSiteLists() {
   renderReqTags();
   if (univPage) renderUnivTable(univPage);
   if (deptPage) renderDeptTable(deptPage);
+  renderTopikLang();
 }
 
 /* ====== 페이지네이션 ====== */
@@ -4749,7 +5768,7 @@ function renderPagination(containerId, current, total, callback) {
 }
 
 /* ====== 페이지 전환 헬퍼 ====== */
-const ALL_PAGES = ['univOverlay','deptOverlay','jobOverlay','admOverlay','gradeOverlay','dataOverlay','compOverlay','consultOverlay','univGradeOverlay','loginOverlay','scheduleOverlay'];
+const ALL_PAGES = ['univOverlay','deptOverlay','jobOverlay','admOverlay','gradeOverlay','dataOverlay','compOverlay','consultOverlay','univGradeOverlay','loginOverlay','scheduleOverlay','topikOverlay'];
 
 function showPage(id) {
   document.getElementById('mainWrap').style.display = 'none';
@@ -4757,6 +5776,7 @@ function showPage(id) {
   document.getElementById(id).classList.add('open');
   // 푸터는 항상 표시
   document.querySelector('footer.footer').style.display = '';
+  aiSyncFab();
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
 
@@ -4764,6 +5784,7 @@ function showHome() {
   ALL_PAGES.forEach(p => document.getElementById(p).classList.remove('open'));
   document.getElementById('mainWrap').style.display = '';
   document.querySelector('footer.footer').style.display = '';
+  aiSyncFab();
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
 
@@ -4772,6 +5793,7 @@ function openPage(id) {
   showPage(id);
   if(id==='univOverlay') renderUnivTable(1);
   if(id==='deptOverlay') renderDeptTable(1);
+  if(id==='topikOverlay') renderTopikPage();
 }
 
 function openUnivModal() { openPage('univOverlay'); }
@@ -5532,6 +6554,78 @@ const I18N = {
   "대학별 전형 보기": { zh: "查看各大学招生", en: "Admissions by University" },
   "졸업 후 진로": { zh: "毕业后的职业方向", en: "After Graduation" },
   "직업정보 더 보기 ›": { zh: "查看更多职业信息 ›", en: "More career info ›" },
+  /* TOPIK 준비·강의 · AI 튜터 */
+  "TOPIK 준비·강의": { zh: "TOPIK备考·课程", en: "TOPIK Prep" },
+  "TOPIK — 유형별로": { zh: "TOPIK — 按题型学习", en: "TOPIK — Type by Type" },
+  "배우고, 풀고, 합격까지.": { zh: "学懂、做题、拿下目标等级。", en: "Learn it, practice it, pass it." },
+  "같은 유형을 두 강사의 강의로": { zh: "同一题型，两位老师讲解", en: "Every question type, two instructors" },
+  "강의 화면에서 버튼 하나로 두 강사를 바꿔 들을 수 있어요.": { zh: "在课程页面一键切换两位老师的讲解。", en: "Switch between the two instructors with one click on the lecture page." },
+  "AI 튜터에게 물어보기": { zh: "向AI助教提问", en: "Ask the AI Tutor" },
+  "모든 유형은 다섯 가지로 구성됩니다": { zh: "每个题型都包含以下五个部分", en: "Every question type comes in five parts" },
+  "영역 찾기": { zh: "选择考试部分", en: "Find a Section" },
+  "전형일정 보기": { zh: "查看招生日程", en: "View Schedule" },
+  "topik.go.kr 공식 사이트 ↗": { zh: "topik.go.kr 官方网站 ↗", en: "topik.go.kr official site ↗" },
+  "대학별 어학 기준": { zh: "各大学语言要求", en: "Language Requirements by University" },
+  "영역 목록": { zh: "考试部分列表", en: "All Sections" },
+  "이 영역에서 검색": { zh: "在本部分中搜索", en: "Search this section" },
+  "AI 튜터": { zh: "AI助教", en: "AI Tutor" },
+  "TOPIK·한국어 질문을 中文·English·한국어로": { zh: "用中文·English·한국어提问TOPIK和韩语问题", en: "Ask about TOPIK & Korean in 中文, English or 한국어" },
+  "고정": { zh: "固定", en: "Dock" },
+  "좌": { zh: "左", en: "Left" },
+  "우": { zh: "右", en: "Right" },
+  "분리": { zh: "浮动", en: "Float" },
+  "말씀해 주세요...": { zh: "请输入问题...", en: "Ask me anything..." },
+  "AI 답변은 틀릴 수 있어요. 시험 일정·기준은 공식 사이트에서 확인하세요.": { zh: "AI的回答可能有误，考试日程和标准请以官方网站为准。", en: "AI answers can be wrong. Check test dates and requirements on the official sites." },
+  "AI 튜터에게 물어보세요": { zh: "向AI助教提问", en: "Ask the AI Tutor" },
+  "핵심 요약 + AI 설명": { zh: "核心总结 + AI讲解", en: "Key summaries + AI explanations" },
+  "원어민 · Test Daily 강의": { zh: "韩国老师 · Test Daily 课程", en: "Native & Test Daily lectures" },
+  "수업 자료": { zh: "课堂资料", en: "Class materials" },
+  "난이도별 문제 + AI 해설": { zh: "分难度练习题 + AI解析", en: "Questions by level + AI solutions" },
+  "기출 분석": { zh: "历年真题分析", en: "Past paper analysis" },
+  "추천 사이트": { zh: "推荐网站", en: "Recommended Sites" },
+  "공식 사이트 · 도구": { zh: "官方网站 · 工具", en: "Official sites & tools" },
+  "강의 보기": { zh: "观看课程", en: "Watch" },
+  "자료 받기": { zh: "下载资料", en: "Download" },
+  "바로 가기": { zh: "前往", en: "Open" },
+  "읽기": { zh: "阅读", en: "Read" },
+  "원어민 강사": { zh: "韩国母语老师", en: "Native Instructor" },
+  "한국인 강사가 한국어로 진행하는 유형 강의": { zh: "韩国老师用韩语讲解各题型", en: "Question-type lectures taught in Korean by a native teacher" },
+  "중국어 해설": { zh: "中文讲解", en: "Chinese explanation" },
+  "Test Daily 강사": { zh: "Test Daily 老师", en: "Test Daily Instructor" },
+  "Test Daily 강사가 중국어로 풀어 주는 해설 강의": { zh: "Test Daily 老师用中文讲解", en: "Explanations in Chinese by a Test Daily instructor" },
+  "초급 (1~2급) · 듣기 · 읽기": { zh: "初级（1～2级）· 听力 · 阅读", en: "Beginner (Levels 1–2) · Listening · Reading" },
+  "중·고급 (3~6급) · 듣기 · 쓰기 · 읽기": { zh: "中高级（3～6级）· 听力 · 写作 · 阅读", en: "Intermediate–Advanced (Levels 3–6) · Listening · Writing · Reading" },
+  "영역 공통": { zh: "本部分通用", en: "General" },
+  "추천": { zh: "推荐", en: "Pick" },
+  "지금 볼 수 있어요": { zh: "现在可以学习", en: "Available now" },
+  "자료": { zh: "资料", en: "Items" },
+  "준비 중": { zh: "准备中", en: "Coming soon" },
+  "등록된 영역이 없습니다.": { zh: "暂无登记的考试部分。", en: "No sections yet." },
+  "유형": { zh: "题型", en: "Question Types" },
+  "전체 유형": { zh: "全部题型", en: "All Types" },
+  "추천 사이트 · 도구": { zh: "推荐网站 · 工具", en: "Recommended Sites & Tools" },
+  "모든 강의": { zh: "全部课程", en: "All Lectures" },
+  "검색 결과가 없습니다.": { zh: "没有搜索结果。", en: "No results found." },
+  "아직 올라온 자료가 없습니다. 곧 업데이트됩니다.": { zh: "暂无资料，即将更新。", en: "Nothing here yet — coming soon." },
+  "이 자료로 AI 튜터에게 질문하기": { zh: "就此资料向AI助教提问", en: "Ask the AI Tutor about this" },
+  "원래 사이트에서 보기 ↗": { zh: "在原网站观看 ↗", en: "View on original site ↗" },
+  "‘-(으)ㄴ/는 데다가’는 앞의 내용에 뒤의 내용을 더할 때 써요. 예: 이 식당은 값이 싼 데다가 맛도 좋아요.": { zh: "‘-(으)ㄴ/는 데다가’用于在前面的内容上再追加后面的内容。例：이 식당은 값이 싼 데다가 맛도 좋아요.（这家餐厅不但便宜，而且好吃。）", en: "Use ‘-(으)ㄴ/는 데다가’ to add one point on top of another. e.g. 이 식당은 값이 싼 데다가 맛도 좋아요. (This restaurant is cheap, and on top of that the food is good.)" },
+  "닫기": { zh: "关闭", en: "Close" },
+  "돌아가기": { zh: "返回", en: "Back" },
+  "AI 튜터가 아직 준비 중입니다. 곧 열릴 예정이에요.": { zh: "AI助教正在准备中，即将开放。", en: "The AI Tutor is not available yet — opening soon." },
+  "질문이 너무 많습니다. 잠시 후 다시 물어봐 주세요.": { zh: "提问太多，请稍后再试。", en: "Too many questions. Please try again in a moment." },
+  "AI 튜터와 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.": { zh: "无法连接AI助教，请检查网络后重试。", en: "Couldn’t reach the AI Tutor. Check your connection and try again." },
+  "AI 튜터가 지금 답하지 못했습니다. 잠시 후 다시 시도해 주세요.": { zh: "AI助教暂时无法回答，请稍后再试。", en: "The AI Tutor couldn’t answer right now. Please try again shortly." },
+  "안녕하세요!": { zh: "你好！", en: "Hi there!" },
+  "TOPIK 학습 도우미예요.": { zh: "我是你的TOPIK学习助手。", en: "I’m your TOPIK study helper." },
+  "자료를 같이 볼게요.": { zh: "我们一起来看这份资料。", en: "— let’s go through it together." },
+  "문법·어휘 설명, 쓰기 첨삭, 문제 풀이까지 무엇이든 편하게 물어보세요.": { zh: "语法·词汇讲解、写作批改、解题，什么都可以问我。", en: "Grammar, vocabulary, writing feedback, practice questions — ask me anything." },
+  "이 자료를 쉽게 설명해 줘": { zh: "请简单讲解这份资料", en: "Explain this simply" },
+  "핵심만 세 줄로 정리해 줘": { zh: "用三句话总结重点", en: "Sum it up in three lines" },
+  "이 내용으로 연습 문제 하나 내 줘": { zh: "根据这个内容出一道练习题", en: "Give me a practice question on this" },
+  "TOPIK 4급을 받으려면 어떻게 공부해?": { zh: "想考TOPIK 4级应该怎么学？", en: "How should I study to get TOPIK Level 4?" },
+  "쓰기 54번 글은 어떻게 구성해?": { zh: "写作第54题的文章应该怎么组织？", en: "How do I structure the Q54 essay?" },
+  "‘-는 바람에’와 ‘-는 탓에’의 차이": { zh: "‘-는 바람에’和‘-는 탓에’的区别", en: "Difference between ‘-는 바람에’ and ‘-는 탓에’" },
   /* 문단 블록 (data-i18n="키") */
   "logo": {
     zh: "韩国留学 <span>One Stop</span> 服务",
@@ -5572,6 +6666,26 @@ const I18N = {
   "float.docs": {
     zh: "材料准备<br>指南",
     en: "Document<br>Guide"
+  },
+  "float.topik": {
+    zh: "TOPIK<br>指南",
+    en: "TOPIK<br>Guide"
+  },
+  "topik.info1": {
+    zh: "<strong>TOPIK I</strong>是初级（1～2级）考试，包括<strong>听力30题（40分钟）</strong>和<strong>阅读40题（60分钟）</strong>，满分200分。80分以上为1级，140分以上为2级。",
+    en: "<strong>TOPIK I</strong> is the beginner test (Levels 1–2): <strong>Listening, 30 questions (40 min)</strong> and <strong>Reading, 40 questions (60 min)</strong>, out of 200 points. 80+ is Level 1 and 140+ is Level 2."
+  },
+  "topik.facts1": {
+    zh: "<span>听力 <b>30题 · 40分钟</b></span><span>阅读 <b>40题 · 60分钟</b></span><span>1级 <b>80分以上</b></span><span>2级 <b>140分以上</b></span>",
+    en: "<span>Listening <b>30 Qs · 40 min</b></span><span>Reading <b>40 Qs · 60 min</b></span><span>Level 1 <b>80+</b></span><span>Level 2 <b>140+</b></span>"
+  },
+  "topik.info2": {
+    zh: "<strong>TOPIK II</strong>是中高级（3～6级）考试，包括<strong>听力50题（60分钟）· 写作4题（50分钟）· 阅读50题（70分钟）</strong>，满分300分。韩国大学外国人特别招生一般要求<strong>3级以上</strong>，热门大学·专业要求<strong>4级以上</strong>。",
+    en: "<strong>TOPIK II</strong> is the intermediate–advanced test (Levels 3–6): <strong>Listening 50 Qs (60 min) · Writing 4 Qs (50 min) · Reading 50 Qs (70 min)</strong>, out of 300 points. Korean universities usually require <strong>Level 3+</strong> for international admission, and popular universities and majors ask for <strong>Level 4+</strong>."
+  },
+  "topik.facts2": {
+    zh: "<span>3级 <b>120分以上</b></span><span>4级 <b>150分以上</b></span><span>5级 <b>190分以上</b></span><span>6级 <b>230分以上</b></span><span>成绩有效期 <b>考试日起2年</b></span>",
+    en: "<span>Level 3 <b>120+</b></span><span>Level 4 <b>150+</b></span><span>Level 5 <b>190+</b></span><span>Level 6 <b>230+</b></span><span>Valid for <b>2 years from the test date</b></span>"
   },
   "grade.welcome": {
     zh: "<strong>오병수</strong>，您好！要分析高中成绩，需要先<a href=\"#\" style=\"color:#2db4a8;font-weight:600;\">录入高中成绩</a>。（请参考录入指南。）→",
@@ -5766,7 +6880,7 @@ function loadCMS() {
   if (window.CMS) return Promise.resolve(window.CMS);
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = 'cms.js?v=1';
+    s.src = 'cms.js?v=2';
     s.onload = () => resolve(window.CMS);
     s.onerror = reject;
     document.head.appendChild(s);
