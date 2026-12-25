@@ -1,6 +1,6 @@
 {
   "git": {
-    "deploymentEnabled": { "main": true, "**": false }
+    "deploymentEnabled": { "**": false, "main": true }
   },
   "functions": {
     "api/ai.js": {
