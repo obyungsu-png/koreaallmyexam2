@@ -1,4 +1,7 @@
 {
+  "git": {
+    "deploymentEnabled": { "main": true, "**": false }
+  },
   "functions": {
     "api/ai.js": {
       "maxDuration": 60
